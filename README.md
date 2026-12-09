@@ -168,7 +168,7 @@ Links handed out by tools carry `utm_source=mcp&utm_medium=ai-assistant` (campai
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
+This repository is public for reading only and does not accept outside contributions; see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Next steps
 

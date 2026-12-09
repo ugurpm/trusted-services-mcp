@@ -1,8 +1,10 @@
 # Contributing
 
-Thanks for helping. This server is small on purpose, so changes should keep it that way.
+This repository is public so people can read the code, but it is not open to outside contributions. Pull requests, issues and comments are limited to the maintainers, and unsolicited pull requests will not be merged.
 
-## Ground rules
+If you want to suggest something, use the contact form at <https://trusted-services.co.uk/contact/>. For security problems, see [SECURITY.md](SECURITY.md).
+
+## Rules for maintainers
 
 - **Read-only by default.** Every tool must be marked `readOnlyHint: true`, except `submit_trader_application`. Tests and `npm run smoke` fail otherwise.
 - **No approvals, no payments.** Nothing here may approve a trader, create a membership or charge anyone. The WordPress site stays the source of truth.
@@ -12,14 +14,8 @@ Thanks for helping. This server is small on purpose, so changes should keep it t
 
 ## Workflow
 
-1. Fork, then branch from `main`.
+1. Branch from `main`.
 2. `npm ci`
 3. Make the change, with tests in `test/`.
 4. `npm run typecheck && npm test && npm run build`
 5. Open a pull request. CI runs the same checks on Node 22 and 24.
-
-Keep pull requests focused on one change and explain why it is needed.
-
-## Reporting security issues
-
-See [SECURITY.md](SECURITY.md). Please do not use public issues for them.
