@@ -149,6 +149,8 @@ npm run typecheck
 npm run smoke      # against a running server
 ```
 
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, typecheck, tests and build on Node 22 and 24 for every pull request and every push to `main`.
+
 ## Next steps
 
 - Add a read-only listings route to the `ts` plugin (active, approved traders with page URLs) and switch `listListings()` to it, retiring the static catalogue.
