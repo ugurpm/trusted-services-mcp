@@ -34,6 +34,7 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "List trades and areas",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -130,6 +131,7 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Check trade availability in an area",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -297,6 +299,7 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Get Trusted Services membership details",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -429,6 +432,7 @@
         "additionalProperties": false
       },
       "annotations": {
+        "title": "Find local traders",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -448,6 +452,7 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Get the trader application questions",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -642,6 +647,7 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
+        "title": "Submit a trader application",
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,

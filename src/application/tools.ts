@@ -40,7 +40,7 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
         "(https://trusted-services.co.uk/join-us/), in order, with the allowed options. Ask the trader the ones you " +
         "don't already know, one at a time, then call submit_trader_application.",
       inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { title: "Get the trader application questions", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async () => json({ joinUrl: opts.applyUrl, questions: QUESTIONS }),
   );
@@ -65,7 +65,7 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
           .default(false)
           .describe("false: check the answers and return a summary only. true: send it. Only true after the trader confirmed the summary."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: "Submit a trader application", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (args) => {
       const { confirmed, ...rest } = args;

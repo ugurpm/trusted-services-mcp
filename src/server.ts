@@ -70,7 +70,7 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
         "Traders can apply for any UK area, not only those listed.",
       inputSchema: {},
       outputSchema: { trades: z.array(z.string()), areasWithPages: z.array(z.string()) },
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: "List trades and areas" },
     },
     async () => {
       const [trades, areas] = await Promise.all([dataSource.listTrades(), dataSource.listAreas()]);
@@ -100,7 +100,7 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
         message: z.string(),
         suggestions: z.array(z.string()).optional(),
       },
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: "Check trade availability in an area" },
     },
     async ({ trade, area }) => json(await checkTradeAvailability({ dataSource, districts, applyUrl }, trade, area)),
   );
@@ -138,7 +138,7 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
         applyUrl: z.string(),
         links: z.record(z.string(), z.string()),
       },
-      annotations: { ...READ_ONLY, openWorldHint: false },
+      annotations: { title: "Get Trusted Services membership details", ...READ_ONLY, openWorldHint: false },
     },
     async () =>
       json({
@@ -181,7 +181,7 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
         message: z.string(),
         suggestions: z.array(z.string()).optional(),
       },
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: "Find local traders" },
     },
     async ({ trade, area, limit }) => json(await findLocalTraders({ dataSource, districts }, trade, area, limit ?? 5)),
   );
