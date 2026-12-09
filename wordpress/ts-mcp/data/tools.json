@@ -1,0 +1,655 @@
+{
+  "instructions": "Read-only information about trusted-services.co.uk, a directory with one approved trader per trade per area. Use check_trade_availability when a trader asks if their trade is free in an area: share the applyUrl so they can apply on the website. Use get_membership_details when a trader asks what membership costs, includes or requires, and quote it rather than guessing. Use find_local_traders when a homeowner needs a trader: share the trader's page link, or the request link if none is listed. If the server offers submit_trader_application, it can also send a trader's application exactly like the /join-us/ form: ask for missing answers one at a time, read the summary back, and only send after the trader confirms. This server cannot reserve spots, approve traders, take payments, or change anything else on the website.",
+  "tools": [
+    {
+      "name": "list_trades_and_areas",
+      "title": "List trades and areas",
+      "description": "List the trades Trusted Services covers, and the council areas that already have service pages. Traders can apply for any UK area, not only those listed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "trades": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "areasWithPages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "trades",
+          "areasWithPages"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "check_trade_availability",
+      "title": "Check trade availability in an area",
+      "description": "For traders: check whether a trade is still free in an area (one trader per trade per council area). Accepts a trade name (e.g. electrician, boiler, drains) and a town, London borough or postcode (e.g. Wallington, Merton, SM6 8AB). Returns available or taken, plus a link to apply on the website (taken spots have a waiting list). It only reports availability: it does not reserve the spot or approve anyone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trade": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Trade, e.g. electrician, plumber, drainage, gas engineer"
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Town, London borough or UK postcode, e.g. Enfield, Wallington, SM6 8AB"
+          }
+        },
+        "required": [
+          "trade",
+          "area"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "taken",
+              "unknown_trade",
+              "unknown_area",
+              "lookup_failed"
+            ]
+          },
+          "trade": {
+            "type": "string"
+          },
+          "area": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "district": {
+                "type": "string"
+              },
+              "otherDistricts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "applyUrl": {
+            "type": "string"
+          },
+          "waitingList": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_membership_details",
+      "title": "Get Trusted Services membership details",
+      "description": "For traders: what Trusted Services membership costs, what it includes, the minimum term and cancellation, eligibility and the checks done before a page goes live, and the steps after applying. Taken from the public join page; quote it as written and share sourceUrl for the full and current terms. Do not promise a number of enquiries, jobs or approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "checkedOn": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string"
+              },
+              "monthlyExVat": {
+                "type": "number"
+              },
+              "monthlyIncVat": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "freePeriod": {
+                "type": "string"
+              },
+              "commission": {
+                "type": "string"
+              },
+              "card": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "summary",
+              "monthlyExVat",
+              "monthlyIncVat",
+              "currency",
+              "freePeriod",
+              "commission",
+              "card"
+            ],
+            "additionalProperties": false
+          },
+          "term": {
+            "type": "object",
+            "properties": {
+              "minimumTerm": {
+                "type": "string"
+              },
+              "cancellation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "minimumTerm",
+              "cancellation"
+            ],
+            "additionalProperties": false
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclusivity": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "eligibility": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "optional": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "websiteNeeded": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "required",
+              "optional",
+              "websiteNeeded"
+            ],
+            "additionalProperties": false
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notGuaranteed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applyUrl": {
+            "type": "string"
+          },
+          "links": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "checkedOn",
+          "sourceUrl",
+          "price",
+          "term",
+          "includes",
+          "exclusivity",
+          "coverage",
+          "eligibility",
+          "checks",
+          "steps",
+          "notGuaranteed",
+          "applyUrl",
+          "links"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "find_local_traders",
+      "title": "Find local traders",
+      "description": "For homeowners: find approved Trusted Services traders for a job in an area, with links to their pages. Accepts a trade name and a town, London borough or postcode. Only active, approved traders are returned. If none is listed, share requestUrl so the homeowner can ask Trusted Services to find someone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trade": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Trade needed, e.g. plumber, electrician, handyman"
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Town, London borough or UK postcode, e.g. Ilford, Redbridge, IG1 1AA"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Max traders to return",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "trade",
+          "area"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "none_found",
+              "unknown_trade",
+              "unknown_area",
+              "lookup_failed"
+            ]
+          },
+          "trade": {
+            "type": "string"
+          },
+          "area": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "district": {
+                "type": "string"
+              },
+              "otherDistricts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "traders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "businessName": {
+                  "type": "string"
+                },
+                "trade": {
+                  "type": "string"
+                },
+                "area": {
+                  "type": "string"
+                },
+                "profileUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "businessName",
+                "trade",
+                "area",
+                "profileUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "requestUrl": {
+            "type": "string"
+          },
+          "tradePageUrl": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "traders",
+          "requestUrl",
+          "message"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_trader_application_questions",
+      "title": "Get the trader application questions",
+      "description": "For traders who want to join Trusted Services: returns the questions on the website's application form (https://trusted-services.co.uk/join-us/), in order, with the allowed options. Ask the trader the ones you don't already know, one at a time, then call submit_trader_application.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "submit_trader_application",
+      "title": "Submit a trader application",
+      "description": "Sends a trader's application to Trusted Services, exactly as if they filled in the form at https://trusted-services.co.uk/join-us/. Only use it for the trader you are talking to, with their own answers. Ask for anything missing one question at a time (see get_trader_application_questions); never invent answers. agree_terms_privacy and agree_checks must be the trader's own explicit yes. First call with confirmed=false to get a summary, read it back to the trader, and only call again with confirmed=true after they say it is correct. Submitting does NOT approve the trader, reserve an area or charge anything: the Trusted Services team reviews every application. If the area is already taken, the application goes on the waiting list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trade": {
+            "type": "string",
+            "enum": [
+              "Bathroom fitter",
+              "Bricklayer",
+              "Builder",
+              "Carpenter / Joiner",
+              "Carpet & upholstery cleaner",
+              "Cleaner",
+              "Damp proofing",
+              "Drainage specialist",
+              "Driveways & paving",
+              "Electrician",
+              "Fencing",
+              "Flooring fitter",
+              "Fly Screen Installation",
+              "Gardener / Landscaper",
+              "Gas engineer / Boiler",
+              "Glazier / Windows & doors",
+              "Guttering",
+              "Handyman",
+              "Kitchen fitter",
+              "Locksmith",
+              "Painter & decorator",
+              "Pest control",
+              "Plasterer",
+              "Plumber",
+              "Removals",
+              "Roofer",
+              "Rubbish clearance",
+              "Tiler",
+              "Tree surgeon",
+              "Window cleaner",
+              "Something else"
+            ],
+            "description": "Trade, exactly one of the listed options. Use 'Something else' plus other_trade if none fits."
+          },
+          "other_trade": {
+            "description": "Only when trade is 'Something else', e.g. 'Chimney sweep'.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Where they want to work: town, city or postcode, e.g. 'Enfield' or 'EN1'."
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "Applicant's full name."
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "UK mobile number, e.g. 07700 900123."
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 400,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "Applicant's email address."
+          },
+          "business_name": {
+            "description": "Optional business name.",
+            "type": "string",
+            "maxLength": 400
+          },
+          "business_type": {
+            "type": "string",
+            "enum": [
+              "Sole trader",
+              "Limited company"
+            ]
+          },
+          "company_number": {
+            "description": "Optional Companies House number (limited companies).",
+            "type": "string",
+            "maxLength": 10
+          },
+          "business_size": {
+            "type": "string",
+            "enum": [
+              "Just me",
+              "2–5",
+              "6–10",
+              "11–50",
+              "50+"
+            ],
+            "description": "How many people work in the business."
+          },
+          "years_trading": {
+            "type": "string",
+            "enum": [
+              "Less than 1 year",
+              "1–3 years",
+              "3–10 years",
+              "More than 10 years"
+            ]
+          },
+          "insurance": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "Not yet"
+            ],
+            "description": "Do they have public liability insurance?"
+          },
+          "emergency": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Do they take emergency / out-of-hours jobs?"
+          },
+          "registrations": {
+            "description": "Optional trade registrations, e.g. 'Gas Safe 123456, NICEIC'.",
+            "type": "string",
+            "maxLength": 400
+          },
+          "website": {
+            "description": "Optional website or Google profile, starting with https://",
+            "type": "string",
+            "maxLength": 400,
+            "pattern": "^https?:\\/\\/[^\\s.]+\\.[^\\s]+$"
+          },
+          "heard": {
+            "description": "Optional: how they heard about Trusted Services.",
+            "type": "string",
+            "enum": [
+              "Google search",
+              "Facebook / Instagram",
+              "Our page in my area",
+              "Phone call / WhatsApp from us",
+              "A friend or another trader",
+              "Other"
+            ]
+          },
+          "marketing_updates": {
+            "default": false,
+            "description": "Opt in to occasional updates about new areas. Only true if the applicant says yes.",
+            "type": "boolean"
+          },
+          "agree_terms_privacy": {
+            "type": "boolean",
+            "description": "Applicant agrees to the Trader Terms and Privacy policy. Must be the applicant's own explicit yes."
+          },
+          "agree_checks": {
+            "type": "boolean",
+            "description": "Applicant agrees Trusted Services may check their ID, insurance and trade registrations before their page goes live. Must be the applicant's own explicit yes."
+          },
+          "confirmed": {
+            "default": false,
+            "description": "false: check the answers and return a summary only. true: send it. Only true after the trader confirmed the summary.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "trade",
+          "area",
+          "full_name",
+          "mobile",
+          "email",
+          "business_type",
+          "business_size",
+          "years_trading",
+          "insurance",
+          "emergency",
+          "agree_terms_privacy",
+          "agree_checks"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}
