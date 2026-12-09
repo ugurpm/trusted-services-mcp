@@ -73,7 +73,7 @@ Set `DATA_SOURCE`:
 
 **Trader listings are a static catalogue for now.** WordPress doesn't expose traders through any API; they only appear as content on Elementor pages like `/electrician-services/enfield/`. `catalog.ts` lists the traders named on published pages as of 9 Dec 2026 (name and page link only; phone numbers stay on the page). Update it when a page changes, or replace it with a read-only `ts/v1` listings route in the plugin, which would keep WordPress the single source of truth.
 
-Note that the spot endpoint and the pages don't always agree: Plumber in Redbridge and Painter & decorator in Merton show a trader on their page but the endpoint says the spot is free. The tools report each source as it is: availability from the endpoint, traders from the pages.
+A spot counts as **taken** if the endpoint says so **or** an active, approved trader is listed on its published page. The endpoint seems to know only each trader's main trade: Plumber in Redbridge (YM Plumbing) and Painter & decorator in Merton (Mss Home Improvement) are filled, but the endpoint, and so the `/join-us/` form, show them as free (checked 9 Dec 2026). The fix belongs in the `ts` plugin; until then the catalogue covers it.
 
 ## Running locally
 
@@ -142,7 +142,7 @@ npm run smoke      # against a running server
 ## Next steps
 
 - Add a read-only listings route to the `ts` plugin (active, approved traders with page URLs) and switch `listListings()` to it, retiring the static catalogue.
-- Confirm why the spot endpoint says Plumber/Redbridge and Painter/Merton are free while their pages show a trader.
+- Make the `ts` plugin record second trades (Plumber/Redbridge, Painter & decorator/Merton) so the endpoint and join form show them as taken.
 - Add short-lived caching for spot and postcodes.io reads.
 - Deploy behind HTTPS and decide on auth (public read-only vs. OAuth).
 - Install the reCAPTCHA allowlist snippet on the site, set `TS_MCP_SUBMIT_KEY` on both sides, then switch `APPLICATION_MODE=live`.

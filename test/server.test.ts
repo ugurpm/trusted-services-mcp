@@ -42,6 +42,20 @@ describe("MCP server", () => {
     expect(calls.every((c) => c.method === "GET")).toBe(true);
   });
 
+  it("reports spots with a published trader as taken even when the endpoint says free", async () => {
+    const { client } = await connect();
+    for (const [trade, area] of [
+      ["Plumber", "Redbridge"],
+      ["Painter & decorator", "Merton"],
+      ["Gas engineer / Boiler", "Ilford"],
+      ["handyman", "Wimbledon"],
+      ["drains", "Wallington"],
+    ]) {
+      const res = await client.callTool({ name: "check_trade_availability", arguments: { trade, area } });
+      expect(res.structuredContent, `${trade} in ${area}`).toMatchObject({ status: "taken", waitingList: true });
+    }
+  });
+
   it("finds real catalogue traders and returns no contact details", async () => {
     const { client } = await connect();
     const res = await client.callTool({ name: "find_local_traders", arguments: { trade: "gas engineer", area: "Ilford" } });
