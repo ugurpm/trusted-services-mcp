@@ -8,16 +8,16 @@ It is read-only except for one thing: sending a trader's application. It lets AI
 
 Built in TypeScript with the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk), served over **Streamable HTTP** (stateless).
 
-## Use it in Claude
+## Connect it to your AI assistant
 
-The server is live at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp` (no sign-in). In Claude, go to **Customize > Connectors > Add custom connector** and paste that URL. In Claude Code:
+The server is live at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp` (no sign-in, no API key). Any MCP client that supports remote Streamable HTTP servers can use it, including Claude, ChatGPT (where custom MCP servers are enabled), Cursor and VS Code. In Claude, go to **Customize > Connectors > Add custom connector** and paste that URL. In Claude Code:
 
 ```sh
 claude mcp add --transport http trusted-services https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp
 ```
 
-- User guide, example prompts and FAQs: <https://trusted-services.co.uk/claude/>
-- Privacy policy (see "Our connector for AI assistants"): <https://trusted-services.co.uk/privacy-policy/#ai-connector>
+- User guide, setup for each client, example prompts and FAQs: <https://trusted-services.co.uk/mcp/>
+- Privacy policy (see "Our MCP server for AI assistants"): <https://trusted-services.co.uk/privacy-policy/#ai-connector>
 - Support: <https://trusted-services.co.uk/contact/>
 
 ## Privacy Policy
