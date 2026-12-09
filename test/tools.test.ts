@@ -34,6 +34,14 @@ describe("check_trade_availability", () => {
     expect(r.applyUrl).toContain("trade=electrician");
   });
 
+  it("counts an active approved listing as taken when the spot check says free", async () => {
+    const r = await checkTradeAvailability({ ...deps, dataSource: withSpot(async () => false) }, "electrician", "Enfield");
+    expect(r.status).toBe("taken");
+    // An unapproved listing does not make a spot taken.
+    const r2 = await checkTradeAvailability({ ...deps, dataSource: withSpot(async () => false) }, "handyman", "Enfield");
+    expect(r2.status).toBe("available");
+  });
+
   it("maps a town to its council district before checking", async () => {
     const r = await checkTradeAvailability(deps, "drains", "Wallington");
     expect(r).toMatchObject({ status: "taken", trade: "Drainage specialist", area: { district: "Sutton" } });
