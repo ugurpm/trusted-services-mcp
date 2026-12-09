@@ -109,12 +109,22 @@ You can also point the MCP Inspector at it: `npx @modelcontextprotocol/inspector
 | `POSTCODES_API_URL` | `https://api.postcodes.io` | |
 | `APPLICATION_MODE` | `dry-run` | `off`, `dry-run` or `live`. See Trader applications. |
 | `TS_MCP_SUBMIT_KEY` | (none) | Shared secret sent as `X-TS-MCP-Key`. Must match the site's `TS_MCP_SUBMIT_KEY`. Keep it secret. |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Requests to `/mcp` per client IP per minute. `0` turns it off. |
+| `RATE_LIMIT_GLOBAL_PER_MINUTE` | `600` | Requests to `/mcp` across all clients per minute, protecting the website and postcodes.io. `0` turns it off. |
+| `RATE_LIMIT_APPLICATIONS_PER_HOUR` | `5` | Sent (`confirmed=true`) trader applications per client IP per hour. The summary step is not counted. `0` turns it off. |
+| `TRUST_PROXY` | `false` | Express `trust proxy`. Set it when running behind a proxy or load balancer (e.g. `1` for one hop), otherwise every client shares the proxy's IP and limit. |
+
+## Rate limiting and abuse protection
+
+`POST /mcp` is rate limited in memory (fixed one-minute windows): per client IP, globally, and a stricter hourly limit on sent trader applications. Over the limit the server answers HTTP 429 with `Retry-After`, `RateLimit-*` headers and a JSON-RPC error (code `-32029`). Limits are per instance: with more than one instance, also limit at the proxy or edge. Other protections: strict input schemas with length caps, capped result counts, timeouts on every outbound call, a 100 KB request body cap, and no contact details or internal IDs in tool output.
 
 ## Project layout
 
 ```
 src/
-  index.ts                         Express app, stateless Streamable HTTP endpoint at /mcp
+  index.ts                         Entry point: config, data source, listen
+  app.ts                           Express app, stateless Streamable HTTP endpoint at /mcp
+  http/rateLimit.ts                Per-IP, global and application rate limits
   server.ts                        MCP server and tool definitions
   config.ts                        Environment config
   data/types.ts                    Read-only DataSource interface, Listing, isListable()
@@ -146,4 +156,3 @@ npm run smoke      # against a running server
 - Add short-lived caching for spot and postcodes.io reads.
 - Deploy behind HTTPS and decide on auth (public read-only vs. OAuth).
 - Install the reCAPTCHA allowlist snippet on the site, set `TS_MCP_SUBMIT_KEY` on both sides, then switch `APPLICATION_MODE=live`.
-- Consider rate limiting `submit_trader_application` per client once the server is public.
