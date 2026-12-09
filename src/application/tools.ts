@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { DataSource, slugify } from "../data/types.js";
 import { DistrictResolver } from "../data/districts.js";
-import { checkTradeAvailability } from "../tools/checkTradeAvailability.js";
+import { checkTradeAvailability, withUtm } from "../tools/checkTradeAvailability.js";
 import { applicationFields, applicationSchema, QUESTIONS } from "./form.js";
 import { submitApplication, SubmitterOptions } from "./submit.js";
 
@@ -25,6 +25,7 @@ export function prefilledJoinUrl(joinUrl: string, trade: string, area: string): 
   const u = new URL(joinUrl);
   if (trade && trade !== "Something else") u.searchParams.set("trade", slugify(trade));
   if (area) u.searchParams.set("area", area);
+  withUtm(u);
   u.hash = "apply";
   return u.toString();
 }

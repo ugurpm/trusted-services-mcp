@@ -23,14 +23,38 @@ async function connect() {
 }
 
 describe("MCP server", () => {
-  it("exposes three read-only tools when applications are off", async () => {
+  it("exposes four read-only tools when applications are off", async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(["check_trade_availability", "find_local_traders", "list_trades_and_areas"]);
+    expect(tools.map((t) => t.name).sort()).toEqual([
+      "check_trade_availability",
+      "find_local_traders",
+      "get_membership_details",
+      "list_trades_and_areas",
+    ]);
     for (const t of tools) {
       expect(t.annotations?.readOnlyHint).toBe(true);
       expect(t.annotations?.destructiveHint).toBe(false);
     }
+  });
+
+  it("returns membership details from the public join page without network calls or guarantees", async () => {
+    const { client, calls } = await connect();
+    const res = await client.callTool({ name: "get_membership_details", arguments: {} });
+    expect(res.isError).toBeFalsy();
+    const m = res.structuredContent as Record<string, any>;
+    expect(m.sourceUrl).toBe("https://trusted-services.co.uk/join-us/");
+    expect(m.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(m.price).toMatchObject({ monthlyExVat: 60, monthlyIncVat: 72, currency: "GBP" });
+    expect(m.term.minimumTerm).toBe("None.");
+    expect(m.includes.length).toBeGreaterThan(0);
+    expect(m.applyUrl).toBe(
+      "https://trusted-services.co.uk/join-us/?utm_source=mcp&utm_medium=ai-assistant&utm_campaign=membership-details#apply",
+    );
+    const text = JSON.stringify(m).toLowerCase();
+    expect(text).not.toMatch(/guaranteed (leads|enquiries|jobs)/);
+    expect(text).not.toContain("£190");
+    expect(calls).toHaveLength(0);
   });
 
   it("checks availability end to end against the (faked) live endpoint", async () => {

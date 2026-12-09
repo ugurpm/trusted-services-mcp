@@ -186,6 +186,6 @@ describe("application tools over MCP", () => {
     const { call } = await connect({ status: "spam" });
     const r = await call({ ...answers, confirmed: true });
     expect(r.status).toBe("blocked_as_spam");
-    expect(r.fallbackUrl).toBe(`${JOIN}?trade=electrician&area=Enfield#apply`);
+    expect(r.fallbackUrl).toBe(`${JOIN}?trade=electrician&area=Enfield&utm_source=mcp&utm_medium=ai-assistant&utm_campaign=trader-apply-link#apply`);
   });
 });

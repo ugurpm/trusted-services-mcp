@@ -20,9 +20,18 @@ export interface AvailabilityResult {
   suggestions?: string[];
 }
 
+/** Marks links handed out by MCP tools so website analytics can attribute visits and applications. */
+export const MCP_UTM = { utm_source: "mcp", utm_medium: "ai-assistant", utm_campaign: "trader-apply-link" } as const;
+
+export function withUtm(url: URL): URL {
+  for (const [k, v] of Object.entries(MCP_UTM)) url.searchParams.set(k, v);
+  return url;
+}
+
 export function buildApplyUrl(joinUsUrl: string, tradeSlug: string): string {
   const url = new URL(joinUsUrl);
   url.searchParams.set("trade", tradeSlug);
+  withUtm(url);
   url.hash = "apply";
   return url.toString();
 }

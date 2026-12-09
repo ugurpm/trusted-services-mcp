@@ -25,8 +25,9 @@ The smoke test (`npm run smoke`) and `npm test` fail if any tool other than `sub
 | Tool | For | What it does |
 | --- | --- | --- |
 | `list_trades_and_areas` | Anyone | Lists the 30 trades from the `/join-us/` form and the council areas that already have service pages. |
-| `check_trade_availability` | Traders | Answers `available` or `taken` for a trade in an area, with a link to apply (`/join-us/?trade=<slug>#apply`). Taken spots link to the same form, which puts the trader on the waiting list. |
+| `check_trade_availability` | Traders | Answers `available` or `taken` for a trade in an area, with a link to apply (`/join-us/?trade=<slug>&utm_source=mcp…#apply`). Taken spots link to the same form, which puts the trader on the waiting list. |
 | `find_local_traders` | Homeowners | Returns active, approved traders for a trade in an area with a link to their page, plus the `/find-a-local-pro/` request link. |
+| `get_membership_details` | Traders | Price, free month, term and cancellation, what membership includes, eligibility, checks, next steps and what is not guaranteed, as stated on the public `/join-us/` and `/how-we-check-tradespeople/` pages (`src/data/membership.ts`, with the date it was checked). No network calls. |
 | `get_trader_application_questions` | Traders | Lists the join-us form questions in order, with the allowed options, so the assistant can ask them one at a time. |
 | `submit_trader_application` | Traders | Checks the answers, returns a summary to read back (`confirmed: false`), then sends the application (`confirmed: true`). |
 
@@ -128,6 +129,7 @@ src/
   server.ts                        MCP server and tool definitions
   config.ts                        Environment config
   data/types.ts                    Read-only DataSource interface, Listing, isListable()
+  data/membership.ts               Membership facts from the public site pages, with the date checked
   data/catalog.ts                  Trades, published trader listings, known districts (checked 9 Dec 2026)
   data/districts.ts                Town/postcode -> council district (built-in list + postcodes.io)
   data/wordpress.ts                GET-only client for the live spot endpoint
@@ -151,7 +153,11 @@ npm run smoke      # against a running server
 
 GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, typecheck, tests and build on Node 22 and 24 for every pull request and every push to `main`.
 
+Links handed out by tools carry `utm_source=mcp&utm_medium=ai-assistant` (campaign `trader-apply-link` or `membership-details`) so site analytics can attribute visits and applications.
+
 ## Next steps
+
+- Re-check `src/data/membership.ts` against `/join-us/` and the trader terms whenever pricing or terms change (the `/trader-terms/` page could not be fetched on 9 Dec 2026).
 
 - Add a read-only listings route to the `ts` plugin (active, approved traders with page URLs) and switch `listListings()` to it, retiring the static catalogue.
 - Make the `ts` plugin record second trades (Plumber/Redbridge, Painter & decorator/Merton) so the endpoint and join form show them as taken.
