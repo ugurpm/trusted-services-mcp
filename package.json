@@ -15,7 +15,10 @@
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
     "smoke": "tsx scripts/smoke.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export:wp": "tsx scripts/exportWordpress.ts",
+    "test:php": "php wordpress/ts-mcp/tests/run.php",
+    "zip:wp": "rm -f dist/ts-mcp.zip && mkdir -p dist && cd wordpress && zip -qr ../dist/ts-mcp.zip ts-mcp -x 'ts-mcp/tests/*'"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -1,0 +1,771 @@
+{
+  "generatedFrom": "src/data/catalog.ts, src/data/membership.ts, src/application/form.ts",
+  "urls": {
+    "site": "https://trusted-services.co.uk",
+    "joinUs": "https://trusted-services.co.uk/join-us/",
+    "findALocalPro": "https://trusted-services.co.uk/find-a-local-pro/"
+  },
+  "utm": {
+    "utm_source": "mcp",
+    "utm_medium": "ai-assistant",
+    "utm_campaign": "trader-apply-link"
+  },
+  "maxResults": 20,
+  "trades": [
+    {
+      "label": "Bathroom fitter",
+      "slug": "bathroom-fitter",
+      "aliases": [
+        "bathroom",
+        "bathrooms",
+        "bathroom fitting",
+        "bathroom installer"
+      ]
+    },
+    {
+      "label": "Bricklayer",
+      "slug": "bricklayer",
+      "aliases": [
+        "brickwork",
+        "bricklaying"
+      ]
+    },
+    {
+      "label": "Builder",
+      "slug": "builder",
+      "aliases": [
+        "builders",
+        "building",
+        "extension",
+        "extensions"
+      ],
+      "hubPath": "/builder-services/"
+    },
+    {
+      "label": "Carpenter / Joiner",
+      "slug": "carpenter-joiner",
+      "aliases": [
+        "carpenter",
+        "joiner",
+        "carpentry",
+        "joinery"
+      ]
+    },
+    {
+      "label": "Carpet & upholstery cleaner",
+      "slug": "carpet-and-upholstery-cleaner",
+      "aliases": [
+        "carpet cleaner",
+        "carpet cleaning",
+        "upholstery cleaning",
+        "upholstery cleaner"
+      ]
+    },
+    {
+      "label": "Cleaner",
+      "slug": "cleaner",
+      "aliases": [
+        "cleaning",
+        "cleaners",
+        "house cleaner",
+        "domestic cleaner",
+        "professional cleaning"
+      ],
+      "hubPath": "/professional-cleaning-services/"
+    },
+    {
+      "label": "Damp proofing",
+      "slug": "damp-proofing",
+      "aliases": [
+        "damp",
+        "damp proof",
+        "damp specialist"
+      ]
+    },
+    {
+      "label": "Drainage specialist",
+      "slug": "drainage-specialist",
+      "aliases": [
+        "drainage",
+        "drain",
+        "drains",
+        "drain specialist",
+        "blocked drain",
+        "blocked drains",
+        "drain unblocking"
+      ],
+      "hubPath": "/drain-specialist-services/"
+    },
+    {
+      "label": "Driveways & paving",
+      "slug": "driveways-and-paving",
+      "aliases": [
+        "driveway",
+        "driveways",
+        "paving",
+        "patio"
+      ],
+      "hubPath": "/driveways-paving-services/"
+    },
+    {
+      "label": "Electrician",
+      "slug": "electrician",
+      "aliases": [
+        "electrical",
+        "electricians",
+        "sparky",
+        "sparkie"
+      ],
+      "hubPath": "/electrician-services/"
+    },
+    {
+      "label": "Fencing",
+      "slug": "fencing",
+      "aliases": [
+        "fence",
+        "fences",
+        "fencer",
+        "fence installer"
+      ]
+    },
+    {
+      "label": "Flooring fitter",
+      "slug": "flooring-fitter",
+      "aliases": [
+        "flooring",
+        "floor fitter",
+        "laminate",
+        "carpet fitter"
+      ]
+    },
+    {
+      "label": "Fly Screen Installation",
+      "slug": "fly-screen-installation",
+      "aliases": [
+        "fly screen",
+        "fly screens",
+        "insect screen",
+        "insect screens"
+      ],
+      "hubPath": "/fly-screen-installation-services/"
+    },
+    {
+      "label": "Gardener / Landscaper",
+      "slug": "gardener-landscaper",
+      "aliases": [
+        "gardener",
+        "landscaper",
+        "gardening",
+        "landscaping"
+      ]
+    },
+    {
+      "label": "Gas engineer / Boiler",
+      "slug": "gas-engineer-boiler",
+      "aliases": [
+        "gas engineer",
+        "gas",
+        "boiler",
+        "boilers",
+        "boiler repair",
+        "boiler service",
+        "heating engineer",
+        "gas safe"
+      ],
+      "hubPath": "/gas-engineer-boiler-services/"
+    },
+    {
+      "label": "Glazier / Windows & doors",
+      "slug": "glazier-windows-and-doors",
+      "aliases": [
+        "glazier",
+        "glazing",
+        "windows",
+        "doors",
+        "double glazing",
+        "windows and doors"
+      ],
+      "hubPath": "/glazier-windows-doors-services/"
+    },
+    {
+      "label": "Guttering",
+      "slug": "guttering",
+      "aliases": [
+        "gutter",
+        "gutters",
+        "gutter cleaning",
+        "gutter repair"
+      ]
+    },
+    {
+      "label": "Handyman",
+      "slug": "handyman",
+      "aliases": [
+        "handymen",
+        "odd jobs",
+        "handy man"
+      ],
+      "hubPath": "/handyman-services/"
+    },
+    {
+      "label": "Kitchen fitter",
+      "slug": "kitchen-fitter",
+      "aliases": [
+        "kitchen",
+        "kitchens",
+        "kitchen fitting",
+        "kitchen installer"
+      ]
+    },
+    {
+      "label": "Locksmith",
+      "slug": "locksmith",
+      "aliases": [
+        "locksmiths",
+        "locks",
+        "lock change",
+        "locked out"
+      ],
+      "hubPath": "/locksmith-services/"
+    },
+    {
+      "label": "Painter & decorator",
+      "slug": "painter-and-decorator",
+      "aliases": [
+        "painter",
+        "decorator",
+        "painting",
+        "decorating",
+        "painters"
+      ],
+      "hubPath": "/painter-decorator-services/"
+    },
+    {
+      "label": "Pest control",
+      "slug": "pest-control",
+      "aliases": [
+        "pests",
+        "exterminator",
+        "mice",
+        "rats",
+        "wasps"
+      ]
+    },
+    {
+      "label": "Plasterer",
+      "slug": "plasterer",
+      "aliases": [
+        "plastering",
+        "plaster",
+        "skimming"
+      ]
+    },
+    {
+      "label": "Plumber",
+      "slug": "plumber",
+      "aliases": [
+        "plumbing",
+        "plumbers",
+        "plumbing services",
+        "leak",
+        "leaks"
+      ],
+      "hubPath": "/plumbing-services/"
+    },
+    {
+      "label": "Removals",
+      "slug": "removals",
+      "aliases": [
+        "removal",
+        "removal company",
+        "man and van",
+        "movers",
+        "house move"
+      ],
+      "hubPath": "/removals-services/"
+    },
+    {
+      "label": "Roofer",
+      "slug": "roofer",
+      "aliases": [
+        "roofing",
+        "roof",
+        "roofers",
+        "roof repair"
+      ],
+      "hubPath": "/roofing-services/"
+    },
+    {
+      "label": "Rubbish clearance",
+      "slug": "rubbish-clearance",
+      "aliases": [
+        "rubbish removal",
+        "waste removal",
+        "junk removal",
+        "clearance",
+        "house clearance"
+      ]
+    },
+    {
+      "label": "Tiler",
+      "slug": "tiler",
+      "aliases": [
+        "tiling",
+        "tiles"
+      ]
+    },
+    {
+      "label": "Tree surgeon",
+      "slug": "tree-surgeon",
+      "aliases": [
+        "tree surgery",
+        "tree removal",
+        "arborist",
+        "tree felling"
+      ]
+    },
+    {
+      "label": "Window cleaner",
+      "slug": "window-cleaner",
+      "aliases": [
+        "window cleaning",
+        "windows cleaner"
+      ]
+    }
+  ],
+  "listings": [
+    {
+      "businessName": "BEYDILLI BRIGHT LTD",
+      "trade": "electrician",
+      "district": "Enfield",
+      "pageUrl": "https://trusted-services.co.uk/electrician-services/enfield/",
+      "status": "active",
+      "approved": true
+    },
+    {
+      "businessName": "TURNA DECORATIONS LTD",
+      "trade": "fly-screen-installation",
+      "district": "Enfield",
+      "pageUrl": "https://trusted-services.co.uk/fly-screen-installation-services/enfield/",
+      "status": "active",
+      "approved": true
+    },
+    {
+      "businessName": "YM Plumbing",
+      "trade": "gas-engineer-boiler",
+      "district": "Redbridge",
+      "pageUrl": "https://trusted-services.co.uk/gas-engineer-boiler-services/redbridge/",
+      "status": "active",
+      "approved": true
+    },
+    {
+      "businessName": "YM Plumbing",
+      "trade": "plumber",
+      "district": "Redbridge",
+      "pageUrl": "https://trusted-services.co.uk/plumbing-services/redbridge/",
+      "status": "active",
+      "approved": true
+    },
+    {
+      "businessName": "Mss Home Improvement Ltd",
+      "trade": "handyman",
+      "district": "Merton",
+      "pageUrl": "https://trusted-services.co.uk/handyman-services/merton/",
+      "status": "active",
+      "approved": true
+    },
+    {
+      "businessName": "Mss Home Improvement Ltd",
+      "trade": "painter-and-decorator",
+      "district": "Merton",
+      "pageUrl": "https://trusted-services.co.uk/painter-decorator-services/merton/",
+      "status": "active",
+      "approved": true
+    },
+    {
+      "businessName": "555 Drains LTD",
+      "trade": "drainage-specialist",
+      "district": "Sutton",
+      "areaName": "Wallington",
+      "pageUrl": "https://trusted-services.co.uk/drain-specialist-services/wallington/",
+      "status": "active",
+      "approved": true
+    }
+  ],
+  "pageDistricts": [
+    "Enfield",
+    "Haringey",
+    "Harrogate",
+    "Kingston upon Thames",
+    "Medway",
+    "Merton",
+    "Redbridge",
+    "Sutton",
+    "York"
+  ],
+  "londonBoroughs": [
+    "Barking and Dagenham",
+    "Barnet",
+    "Bexley",
+    "Brent",
+    "Bromley",
+    "Camden",
+    "City of London",
+    "Croydon",
+    "Ealing",
+    "Enfield",
+    "Greenwich",
+    "Hackney",
+    "Hammersmith and Fulham",
+    "Haringey",
+    "Harrow",
+    "Havering",
+    "Hillingdon",
+    "Hounslow",
+    "Islington",
+    "Kensington and Chelsea",
+    "Kingston upon Thames",
+    "Lambeth",
+    "Lewisham",
+    "Merton",
+    "Newham",
+    "Redbridge",
+    "Richmond upon Thames",
+    "Southwark",
+    "Sutton",
+    "Tower Hamlets",
+    "Waltham Forest",
+    "Wandsworth",
+    "Westminster"
+  ],
+  "placeAliases": {
+    "wallington": "Sutton",
+    "carshalton": "Sutton",
+    "cheam": "Sutton",
+    "wimbledon": "Merton",
+    "morden": "Merton",
+    "mitcham": "Merton",
+    "ilford": "Redbridge",
+    "wanstead": "Redbridge",
+    "woodford green": "Redbridge",
+    "kingston": "Kingston upon Thames",
+    "kingston-upon-thames": "Kingston upon Thames",
+    "surbiton": "Kingston upon Thames",
+    "enfield town": "Enfield",
+    "edmonton": "Enfield",
+    "tottenham": "Haringey",
+    "wood green": "Haringey"
+  },
+  "membership": {
+    "checkedOn": "2026-12-09",
+    "sources": {
+      "joinUs": "https://trusted-services.co.uk/join-us/",
+      "howWeCheck": "https://trusted-services.co.uk/how-we-check-tradespeople/",
+      "traderTerms": "https://trusted-services.co.uk/trader-terms/",
+      "termsAndConditions": "https://trusted-services.co.uk/terms-and-conditions/",
+      "privacy": "https://trusted-services.co.uk/privacy-policy/",
+      "contact": "https://trusted-services.co.uk/contact/"
+    },
+    "price": {
+      "summary": "First calendar month free, then £60 + VAT a month (£72 including VAT).",
+      "monthlyExVat": 60,
+      "monthlyIncVat": 72,
+      "currency": "GBP",
+      "freePeriod": "First calendar month",
+      "commission": "None, and no fee per enquiry.",
+      "card": "No card is needed to apply. A card is added before the page goes live, and nothing is charged during the free month."
+    },
+    "term": {
+      "minimumTerm": "None.",
+      "cancellation": "Cancelling before the free month ends costs nothing. After the free month, cancel at any time with 30 days' notice."
+    },
+    "includes": [
+      "Your own page for your trade and area, with your name, photos and qualifications.",
+      "Enquiries from your page go only to you, and customers call you directly.",
+      "A monthly report of calls and enquiries."
+    ],
+    "exclusivity": "Only one trader per trade in each area. Once a trader takes an area and trade, it stays theirs while they are a member. If the spot is taken, applications go on a waiting list.",
+    "coverage": "Traders can apply for any area in the UK.",
+    "eligibility": {
+      "required": [
+        "Photo ID",
+        "Proof of address",
+        "Public liability insurance",
+        "Any trade registrations the work requires (for example Gas Safe, NICEIC, NAPIT)"
+      ],
+      "optional": [
+        "5 to 10 photos of your work"
+      ],
+      "websiteNeeded": false
+    },
+    "checks": [
+      "Identity: photo ID such as a passport or driving licence, matched to the application.",
+      "Business registration: for a limited company, Companies House shows the company is active and the applicant is a director.",
+      "Public liability insurance: name, cover of at least £1 million, and expiry date.",
+      "Address: a recent bill or bank letter, and the trader is based near the area they cover.",
+      "References: two customers from the last 12 months are phoned.",
+      "Extra checks for some trades, such as Gas Safe registration for gas work and competent person scheme membership for electricians."
+    ],
+    "steps": [
+      "Choose your trade and area and apply (about 2 minutes). Trusted Services calls within 1 working day.",
+      "Trusted Services confirms your details, insurance and registrations.",
+      "Your page goes live, usually a few days after checks are complete.",
+      "Customers contact you directly."
+    ],
+    "notGuaranteed": [
+      "The number of enquiries depends on the area and trade. Trusted Services shares visitor and enquiry numbers monthly.",
+      "Applying does not approve a trader or reserve an area: every application is reviewed.",
+      "Trusted Services does not inspect work, set prices or guarantee a job."
+    ]
+  },
+  "application": {
+    "cf7": {
+      "id": 28073,
+      "containerPost": 28074,
+      "unitTag": "wpcf7-f28073-p28074-o1",
+      "version": "6.2.6",
+      "locale": "en"
+    },
+    "trades": [
+      "Bathroom fitter",
+      "Bricklayer",
+      "Builder",
+      "Carpenter / Joiner",
+      "Carpet & upholstery cleaner",
+      "Cleaner",
+      "Damp proofing",
+      "Drainage specialist",
+      "Driveways & paving",
+      "Electrician",
+      "Fencing",
+      "Flooring fitter",
+      "Fly Screen Installation",
+      "Gardener / Landscaper",
+      "Gas engineer / Boiler",
+      "Glazier / Windows & doors",
+      "Guttering",
+      "Handyman",
+      "Kitchen fitter",
+      "Locksmith",
+      "Painter & decorator",
+      "Pest control",
+      "Plasterer",
+      "Plumber",
+      "Removals",
+      "Roofer",
+      "Rubbish clearance",
+      "Tiler",
+      "Tree surgeon",
+      "Window cleaner",
+      "Something else"
+    ],
+    "yearsTrading": [
+      "Less than 1 year",
+      "1–3 years",
+      "3–10 years",
+      "More than 10 years"
+    ],
+    "businessTypes": [
+      "Sole trader",
+      "Limited company"
+    ],
+    "businessSizes": [
+      "Just me",
+      "2–5",
+      "6–10",
+      "11–50",
+      "50+"
+    ],
+    "insurance": [
+      "Yes",
+      "Not yet"
+    ],
+    "emergency": [
+      "Yes",
+      "No"
+    ],
+    "heard": [
+      "Google search",
+      "Facebook / Instagram",
+      "Our page in my area",
+      "Phone call / WhatsApp from us",
+      "A friend or another trader",
+      "Other"
+    ],
+    "questions": [
+      {
+        "field": "trade",
+        "question": "What's your trade?",
+        "required": true,
+        "options": [
+          "Bathroom fitter",
+          "Bricklayer",
+          "Builder",
+          "Carpenter / Joiner",
+          "Carpet & upholstery cleaner",
+          "Cleaner",
+          "Damp proofing",
+          "Drainage specialist",
+          "Driveways & paving",
+          "Electrician",
+          "Fencing",
+          "Flooring fitter",
+          "Fly Screen Installation",
+          "Gardener / Landscaper",
+          "Gas engineer / Boiler",
+          "Glazier / Windows & doors",
+          "Guttering",
+          "Handyman",
+          "Kitchen fitter",
+          "Locksmith",
+          "Painter & decorator",
+          "Pest control",
+          "Plasterer",
+          "Plumber",
+          "Removals",
+          "Roofer",
+          "Rubbish clearance",
+          "Tiler",
+          "Tree surgeon",
+          "Window cleaner",
+          "Something else"
+        ]
+      },
+      {
+        "field": "other_trade",
+        "question": "What trade or service do you offer?",
+        "required": false,
+        "hint": "Only if trade is 'Something else'."
+      },
+      {
+        "field": "area",
+        "question": "Where do you want to work?",
+        "required": true,
+        "hint": "Town, city or postcode, e.g. Leeds or LS1."
+      },
+      {
+        "field": "full_name",
+        "question": "What's your full name?",
+        "required": true
+      },
+      {
+        "field": "mobile",
+        "question": "What's your mobile number?",
+        "required": true,
+        "hint": "UK number, e.g. 07700 900123."
+      },
+      {
+        "field": "email",
+        "question": "What's your email address?",
+        "required": true
+      },
+      {
+        "field": "business_name",
+        "question": "What's your business name?",
+        "required": false
+      },
+      {
+        "field": "business_type",
+        "question": "Are you a sole trader or a limited company?",
+        "required": true,
+        "options": [
+          "Sole trader",
+          "Limited company"
+        ]
+      },
+      {
+        "field": "company_number",
+        "question": "What's your Companies House number?",
+        "required": false,
+        "hint": "Limited companies only."
+      },
+      {
+        "field": "business_size",
+        "question": "How many people are in your business?",
+        "required": true,
+        "options": [
+          "Just me",
+          "2–5",
+          "6–10",
+          "11–50",
+          "50+"
+        ]
+      },
+      {
+        "field": "years_trading",
+        "question": "How long have you been trading?",
+        "required": true,
+        "options": [
+          "Less than 1 year",
+          "1–3 years",
+          "3–10 years",
+          "More than 10 years"
+        ]
+      },
+      {
+        "field": "insurance",
+        "question": "Do you have public liability insurance?",
+        "required": true,
+        "options": [
+          "Yes",
+          "Not yet"
+        ]
+      },
+      {
+        "field": "emergency",
+        "question": "Do you take emergency jobs?",
+        "required": true,
+        "options": [
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "field": "registrations",
+        "question": "Any trade registrations?",
+        "required": false,
+        "hint": "e.g. Gas Safe 123456, NICEIC."
+      },
+      {
+        "field": "website",
+        "question": "Do you have a website or Google profile?",
+        "required": false,
+        "hint": "Full link starting with https://"
+      },
+      {
+        "field": "heard",
+        "question": "How did you hear about us?",
+        "required": false,
+        "options": [
+          "Google search",
+          "Facebook / Instagram",
+          "Our page in my area",
+          "Phone call / WhatsApp from us",
+          "A friend or another trader",
+          "Other"
+        ]
+      },
+      {
+        "field": "marketing_updates",
+        "question": "Would you like occasional updates about new areas?",
+        "required": false,
+        "options": [
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "field": "agree_terms_privacy",
+        "question": "Do you agree to the Trader Terms and Privacy policy?",
+        "required": true,
+        "hint": "Must be yes to apply. Terms are linked on https://trusted-services.co.uk/join-us/"
+      },
+      {
+        "field": "agree_checks",
+        "question": "Do you agree that Trusted Services may check your ID, insurance and trade registrations before your page goes live?",
+        "required": true,
+        "hint": "Must be yes to apply."
+      }
+    ]
+  }
+}

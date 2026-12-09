@@ -8,6 +8,13 @@ It is read-only except for one thing: sending a trader's application. It lets AI
 
 Built in TypeScript with the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk), served over **Streamable HTTP** (stateless).
 
+## Two ways to run it
+
+- **WordPress plugin (recommended for production):** `wordpress/ts-mcp/` runs the same tools inside the site at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp`. No separate hosting, live availability is read in-process, and applications go through the real Contact Form 7 form without the reCAPTCHA workaround. See [`wordpress/ts-mcp/readme.md`](wordpress/ts-mcp/readme.md) (Turkish install steps: [`KURULUM.md`](wordpress/ts-mcp/KURULUM.md)).
+- **Node server (this package):** the reference implementation, for local development, the MCP Inspector, or hosting elsewhere.
+
+The plugin's tool definitions and catalogue (`wordpress/ts-mcp/data/`) are generated from this package (`npm run export:wp`), and a parity test runs both through a real MCP client and checks they answer the same.
+
 ## Guardrails
 
 These are design rules, not suggestions. Any change that breaks one needs an explicit decision from the owner first.
@@ -140,18 +147,22 @@ src/
   application/                     Trader application: form fields, submitter, MCP tools
 test/                              Unit and in-memory MCP tests (npm test)
 scripts/smoke.ts                   Calls every tool against a running server
-wordpress/                         Site-side snippet that lets keyed MCP applications past reCAPTCHA
+src/export/wordpress.ts            Builds the WordPress plugin's data files (npm run export:wp)
+wordpress/ts-mcp/                  WordPress plugin: the same MCP tools inside the site (recommended)
+wordpress/ts-mcp-application-allowlist.php  Only for a separately hosted Node server: lets keyed applications past reCAPTCHA
 ```
 
 ## Testing
 
 ```bash
-npm test           # unit + in-memory MCP tests, no network
+npm test           # unit + in-memory MCP tests, plus plugin-vs-server parity when PHP is installed
+npm run test:php   # WordPress plugin tests
 npm run typecheck
+npm run zip:wp     # dist/ts-mcp.zip, ready to upload to WordPress
 npm run smoke      # against a running server
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, typecheck, tests and build on Node 22 and 24 for every pull request and every push to `main`.
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, typecheck, tests and build on Node 22 and 24, and lints and tests the WordPress plugin on PHP 7.4 and 8.3, for every pull request and every push to `main`.
 
 Links handed out by tools carry `utm_source=mcp&utm_medium=ai-assistant` (campaign `trader-apply-link` or `membership-details`) so site analytics can attribute visits and applications.
 
@@ -160,7 +171,6 @@ Links handed out by tools carry `utm_source=mcp&utm_medium=ai-assistant` (campai
 - Re-check `src/data/membership.ts` against `/join-us/` and the trader terms whenever pricing or terms change (the `/trader-terms/` page could not be fetched on 9 Dec 2026).
 
 - Add a read-only listings route to the `ts` plugin (active, approved traders with page URLs) and switch `listListings()` to it, retiring the static catalogue.
-- Make the `ts` plugin record second trades (Plumber/Redbridge, Painter & decorator/Merton) so the endpoint and join form show them as taken.
-- Add short-lived caching for spot and postcodes.io reads.
-- Deploy behind HTTPS and decide on auth (public read-only vs. OAuth).
-- Install the reCAPTCHA allowlist snippet on the site, set `TS_MCP_SUBMIT_KEY` on both sides, then switch `APPLICATION_MODE=live`.
+- Make the `ts` plugin record second trades (Plumber/Redbridge, Painter & decorator/Merton) so the endpoint and join form show them as taken. Until then the WordPress plugin corrects the endpoint's answer (`TS_MCP_FIX_SPOT_ENDPOINT`).
+- Install the WordPress plugin when the site is back up (see `wordpress/ts-mcp/KURULUM.md`), test in dry-run, then set `TS_MCP_APPLICATION_MODE` to `live`.
+- Connect it in Claude as a custom connector and run the trader and homeowner test conversations.
