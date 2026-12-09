@@ -18,24 +18,34 @@ These are design rules, not suggestions. Any change that breaks one needs an exp
 4. **No charging.** The server takes no payments, creates no invoices or subscriptions, and has no payment provider credentials.
 5. **WordPress stays the source of truth.** The server keeps no database of its own and stores no applications. Trades, areas, availability and trader listings come from the WordPress site. Anything cached must be short-lived and never edited locally.
 
-The smoke test (`npm run smoke`) and `npm run test:application` fail if any tool other than `submit_trader_application` is not marked read-only.
+The smoke test (`npm run smoke`) and `npm test` fail if any tool other than `submit_trader_application` is not marked read-only.
 
 ## Tools
 
 | Tool | For | What it does |
 | --- | --- | --- |
-| `list_trades_and_areas` | Anyone | Lists the trades and areas covered. |
-| `check_trade_availability` | Traders | Returns `open`, `taken` or `unknown` for a trade in an area, plus `applyUrl` when open. |
-| `find_local_traders` | Homeowners | Returns approved, published traders for a trade in an area, with profile links. |
+| `list_trades_and_areas` | Anyone | Lists the 30 trades from the `/join-us/` form and the council areas that already have service pages. |
+| `check_trade_availability` | Traders | Answers `available` or `taken` for a trade in an area, with a link to apply (`/join-us/?trade=<slug>#apply`). Taken spots link to the same form, which puts the trader on the waiting list. |
+| `find_local_traders` | Homeowners | Returns active, approved traders for a trade in an area with a link to their page, plus the `/find-a-local-pro/` request link. |
 | `get_trader_application_questions` | Traders | Lists the join-us form questions in order, with the allowed options, so the assistant can ask them one at a time. |
 | `submit_trader_application` | Traders | Checks the answers, returns a summary to read back (`confirmed: false`), then sends the application (`confirmed: true`). |
+
+Inputs are forgiving: trades accept common words ("sparky", "boiler", "drains"), and areas accept a town, London borough or postcode ("Wallington", "Merton", "SM6 8AB").
+
+### Validation, and why it matters
+
+The site's availability endpoint does no validation: an unknown trade or place answers "not taken". So the tools never pass raw input to it:
+
+- **Trade** must match one of the 30 join-us trades (label, slug or alias). Otherwise the answer is `unknown_trade` with suggestions, including close spellings ("electrican" → Electrician).
+- **Area** is turned into a **council district**, the same way the join form does it: a built-in list (London boroughs, areas with pages, a few certain place names such as Wallington → Sutton), then [postcodes.io](https://postcodes.io) for anything else. If the place can't be found the answer is `unknown_area`. If it matches several districts, the most likely one is used (London first, like the form) and the others are listed.
+- If the site or postcodes.io doesn't answer, the result is `lookup_failed`, never `available`.
 
 ## Trader applications
 
 `submit_trader_application` posts the same fields as the form at `/join-us/` to
 `POST /wp-json/contact-form-7/v1/contact-forms/28073/feedback`. Field names, options and limits are in
 `src/application/form.ts`, copied from the live form and its server rules on 2026-12-09. Like the website, it looks up the
-council district and outcode for the area via postcodes.io and fills the hidden `work_district` / `work_postcode` fields.
+council district and outcode for the area via postcodes.io (unless `DISTRICT_LOOKUP=static`) and fills the hidden `work_district` / `work_postcode` fields.
 Applications are tagged `utm_source=mcp`, `utm_medium=ai-assistant` so the team can tell them apart in the email.
 
 Set `APPLICATION_MODE`:
@@ -51,15 +61,19 @@ ts-trader-onboarding), define a long random `TS_MCP_SUBMIT_KEY` in `wp-config.ph
 `TS_MCP_SUBMIT_KEY` on this server. Only requests with that key in the `X-TS-MCP-Key` header skip the spam check, and only on
 form 28073. All other form rules still apply.
 
-**Testing.** `npm run test:application` runs against a local mock of Contact Form 7 and postcodes.io. Do not point a test at
+**Testing.** `test/application.test.ts` (part of `npm test`) runs against a fake of Contact Form 7 and postcodes.io. Do not point a test at
 the live site: every successful submission emails the team as a real application.
 
 ## Data sources
 
 Set `DATA_SOURCE`:
 
-- `fixtures` (default): made-up sample data in `src/data/fixtures.ts`, for development. It does **not** reflect the live site.
-- `wordpress`: reads from the live site via `src/data/wordpress.ts`. **Not mapped yet.** The methods throw until we confirm how trades, areas, slot status and traders are stored in WordPress.
+- `wordpress` (default): **live availability** from the site's public, read-only plugin route `GET /wp-json/ts/v1/spot?trade=<join-us label>&district=<council district>` → `{"taken": true|false}`. Trades and trader listings come from the catalogue in `src/data/catalog.ts`.
+- `fixtures`: made-up sample data in `src/data/fixtures.ts`, no network calls. For development and tests.
+
+**Trader listings are a static catalogue for now.** WordPress doesn't expose traders through any API; they only appear as content on Elementor pages like `/electrician-services/enfield/`. `catalog.ts` lists the traders named on published pages as of 9 Dec 2026 (name and page link only; phone numbers stay on the page). Update it when a page changes, or replace it with a read-only `ts/v1` listings route in the plugin, which would keep WordPress the single source of truth.
+
+Note that the spot endpoint and the pages don't always agree: Plumber in Redbridge and Painter & decorator in Merton show a trader on their page but the endpoint says the spot is free. The tools report each source as it is: availability from the endpoint, traders from the pages.
 
 ## Running locally
 
@@ -88,34 +102,48 @@ You can also point the MCP Inspector at it: `npx @modelcontextprotocol/inspector
 | `PORT` | `3000` | |
 | `HOST` | `127.0.0.1` | Use `0.0.0.0` when deployed. |
 | `ALLOWED_HOSTS` | (none) | Comma-separated `Host` headers to accept (DNS rebinding protection). Set this when binding to `0.0.0.0`. |
-| `DATA_SOURCE` | `fixtures` | `fixtures` or `wordpress`. |
+| `DATA_SOURCE` | `wordpress` | `wordpress` or `fixtures`. |
 | `WP_BASE_URL` | `https://trusted-services.co.uk` | |
-| `APPLY_URL` | `https://trusted-services.co.uk/` | Placeholder. Set to the real trader application page. |
+| `APPLY_URL` | `https://trusted-services.co.uk/join-us/` | Trader application form. Tools add `?trade=<slug>#apply`, which the form uses to preselect the trade. |
+| `DISTRICT_LOOKUP` | `postcodes` (`static` with fixtures) | `postcodes`: built-in list, then postcodes.io. `static`: built-in list only. |
+| `POSTCODES_API_URL` | `https://api.postcodes.io` | |
 | `APPLICATION_MODE` | `dry-run` | `off`, `dry-run` or `live`. See Trader applications. |
 | `TS_MCP_SUBMIT_KEY` | (none) | Shared secret sent as `X-TS-MCP-Key`. Must match the site's `TS_MCP_SUBMIT_KEY`. Keep it secret. |
-| `JOIN_URL` | `https://trusted-services.co.uk/join-us/` | Used for the prefilled fallback link. |
-| `POSTCODES_API` | `https://api.postcodes.io` | Area to district lookup. Empty to turn off. |
 
 ## Project layout
 
 ```
 src/
-  index.ts           Express app, stateless Streamable HTTP endpoint at /mcp
-  server.ts          MCP server and tool definitions
-  config.ts          Environment config
-  data/types.ts      Read-only DataSource interface
-  data/fixtures.ts   Sample data for development
-  data/wordpress.ts  GET-only WordPress client (endpoints still to map)
-  application/       Trader application: form fields, submitter, MCP tools
-scripts/smoke.ts     Calls every read-only tool against a running server
-scripts/test-application.ts  Offline tests for the application tools (mock site)
-wordpress/           Site-side snippet that lets keyed MCP applications past reCAPTCHA
+  index.ts                         Express app, stateless Streamable HTTP endpoint at /mcp
+  server.ts                        MCP server and tool definitions
+  config.ts                        Environment config
+  data/types.ts                    Read-only DataSource interface, Listing, isListable()
+  data/catalog.ts                  Trades, published trader listings, known districts (checked 9 Dec 2026)
+  data/districts.ts                Town/postcode -> council district (built-in list + postcodes.io)
+  data/wordpress.ts                GET-only client for the live spot endpoint
+  data/fixtures.ts                 Sample data for development and tests
+  tools/checkTradeAvailability.ts  check_trade_availability logic
+  tools/findLocalTraders.ts        find_local_traders logic
+  tools/resolveTrade.ts            Trade matching and suggestions
+  application/                     Trader application: form fields, submitter, MCP tools
+test/                              Unit and in-memory MCP tests (npm test)
+scripts/smoke.ts                   Calls every tool against a running server
+wordpress/                         Site-side snippet that lets keyed MCP applications past reCAPTCHA
+```
+
+## Testing
+
+```bash
+npm test           # unit + in-memory MCP tests, no network
+npm run typecheck
+npm run smoke      # against a running server
 ```
 
 ## Next steps
 
-- Map `WordPressDataSource` to the real WordPress data and set the real `APPLY_URL`.
-- Add short-lived caching for WordPress reads.
+- Add a read-only listings route to the `ts` plugin (active, approved traders with page URLs) and switch `listListings()` to it, retiring the static catalogue.
+- Confirm why the spot endpoint says Plumber/Redbridge and Painter/Merton are free while their pages show a trader.
+- Add short-lived caching for spot and postcodes.io reads.
 - Deploy behind HTTPS and decide on auth (public read-only vs. OAuth).
 - Install the reCAPTCHA allowlist snippet on the site, set `TS_MCP_SUBMIT_KEY` on both sides, then switch `APPLICATION_MODE=live`.
 - Consider rate limiting `submit_trader_application` per client once the server is public.

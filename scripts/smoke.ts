@@ -19,7 +19,10 @@ for (const [name, args] of [
   ["list_trades_and_areas", {}],
   ["check_trade_availability", { trade: "Plumber", area: "Merton" }],
   ["check_trade_availability", { trade: "electrician", area: "Enfield" }],
+  ["check_trade_availability", { trade: "drains", area: "Wallington" }],
+  ["check_trade_availability", { trade: "electrican", area: "Enfield" }],
   ["find_local_traders", { trade: "drainage", area: "wallington" }],
+  ["find_local_traders", { trade: "roofer", area: "Croydon" }],
   ...(tools.some((t) => t.name === "get_trader_application_questions")
     ? ([["get_trader_application_questions", {}]] as const)
     : []),

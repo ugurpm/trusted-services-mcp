@@ -1,12 +1,16 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { DataSource, slugify } from "../data/types.js";
+import { DistrictResolver } from "../data/districts.js";
+import { checkTradeAvailability } from "../tools/checkTradeAvailability.js";
 import { applicationFields, applicationSchema, QUESTIONS } from "./form.js";
 import { submitApplication, SubmitterOptions } from "./submit.js";
 
 export interface ApplicationToolOptions extends SubmitterOptions {
   dataSource: DataSource;
-  joinUrl: string;
+  districts: DistrictResolver;
+  /** The /join-us/ page. */
+  applyUrl: string;
 }
 
 function json(data: unknown) {
@@ -37,7 +41,7 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
       inputSchema: {},
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async () => json({ joinUrl: opts.joinUrl, questions: QUESTIONS }),
+    async () => json({ joinUrl: opts.applyUrl, questions: QUESTIONS }),
   );
 
   server.registerTool(
@@ -82,10 +86,13 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
         });
       }
 
-      const fallbackUrl = prefilledJoinUrl(opts.joinUrl, app.trade, app.area);
+      const fallbackUrl = prefilledJoinUrl(opts.applyUrl, app.trade, app.area);
 
       if (!confirmed) {
-        const slot = await opts.dataSource.getSlot(app.trade, app.area).catch(() => null);
+        const slot =
+          app.trade === "Something else"
+            ? null
+            : await checkTradeAvailability(opts, app.trade, app.area).catch(() => null);
         const { agree_terms_privacy, agree_checks, ...summary } = app;
         return json({
           status: "needs_confirmation",
@@ -96,7 +103,8 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
               ? ` Note: ${app.trade} in ${app.area} already has a Trusted Services pro, so this would join the waiting list.`
               : ""),
           summary,
-          areaStatus: slot?.status ?? "unknown",
+          areaStatus: slot?.status ?? "lookup_failed",
+          ...(slot?.area?.district ? { district: slot.area.district } : {}),
         });
       }
 

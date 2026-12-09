@@ -5,6 +5,7 @@ import { loadConfig } from "./config.js";
 import { FixtureDataSource } from "./data/fixtures.js";
 import { WordPressDataSource } from "./data/wordpress.js";
 import { DataSource } from "./data/types.js";
+import { ChainedDistrictResolver, DistrictResolver, PostcodesIoResolver, StaticDistrictResolver } from "./data/districts.js";
 import { createServer } from "./server.js";
 
 const config = loadConfig();
@@ -12,19 +13,30 @@ const config = loadConfig();
 const dataSource: DataSource =
   config.dataSource === "wordpress" ? new WordPressDataSource(config.wpBaseUrl) : new FixtureDataSource();
 
+const districts: DistrictResolver =
+  config.districtLookup === "postcodes"
+    ? new ChainedDistrictResolver([new StaticDistrictResolver(), new PostcodesIoResolver(config.postcodesApiUrl)])
+    : new StaticDistrictResolver();
+
 const app = createMcpExpressApp({
   host: config.host,
   ...(config.allowedHosts.length ? { allowedHosts: config.allowedHosts } : {}),
 });
 
 app.get("/healthz", (_req: Request, res: Response) => {
-  res.json({ ok: true, dataSource: config.dataSource, applicationMode: config.applicationMode });
+  res.json({
+    ok: true,
+    dataSource: config.dataSource,
+    districtLookup: config.districtLookup,
+    applicationMode: config.applicationMode,
+  });
 });
 
 // Stateless Streamable HTTP: a fresh server + transport per request, no sessions.
 app.post("/mcp", async (req: Request, res: Response) => {
   const server = createServer({
     dataSource,
+    districts,
     applyUrl: config.applyUrl,
     application:
       config.applicationMode === "off"
@@ -33,8 +45,7 @@ app.post("/mcp", async (req: Request, res: Response) => {
             mode: config.applicationMode,
             wpBaseUrl: config.wpBaseUrl,
             submitKey: config.mcpSubmitKey,
-            joinUrl: config.joinUrl,
-            postcodesApi: config.postcodesApi,
+            postcodesApi: config.districtLookup === "postcodes" ? config.postcodesApiUrl : "",
           },
   });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
