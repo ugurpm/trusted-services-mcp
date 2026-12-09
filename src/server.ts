@@ -1,13 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { DataSource } from "./data/types.js";
+import { ApplicationToolOptions, registerApplicationTools } from "./application/tools.js";
 
 export interface ServerOptions {
   dataSource: DataSource;
   applyUrl: string;
+  /** Trader application tools. Omit to leave them off. */
+  application?: Omit<ApplicationToolOptions, "dataSource">;
 }
 
-/** Every tool on this server is read-only. Keep it that way (see README, Guardrails). */
+/**
+ * Every tool is read-only except submit_trader_application, the one agreed exception (see README, Guardrails).
+ */
 const READ_ONLY = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -22,14 +27,16 @@ function json(data: unknown) {
   };
 }
 
-export function createServer({ dataSource, applyUrl }: ServerOptions): McpServer {
+export function createServer({ dataSource, applyUrl, application }: ServerOptions): McpServer {
   const server = new McpServer(
     { name: "trusted-services", version: "0.1.0" },
     {
       instructions:
         "Read-only information about trusted-services.co.uk. Use it to tell a trader whether a trade is open in an area " +
         "(and link them to the website to apply), or to help a homeowner find approved local traders. " +
-        "This server cannot approve traders, take payments, or change anything on the website.",
+        "It can also send a trader's application to join, exactly like the form at trusted-services.co.uk/join-us/: " +
+        "ask the trader for any missing answers one at a time, read the summary back, and only send after they confirm. " +
+        "This server cannot approve traders, reserve areas, take payments, or change anything else on the website.",
     },
   );
 
@@ -105,6 +112,8 @@ export function createServer({ dataSource, applyUrl }: ServerOptions): McpServer
       return json({ traders });
     },
   );
+
+  if (application) registerApplicationTools(server, { ...application, dataSource });
 
   return server;
 }

@@ -1,7 +1,7 @@
 {
   "name": "trusted-services-mcp",
   "version": "0.1.0",
-  "description": "Read-only remote MCP server for trusted-services.co.uk: trade/area availability for traders and local trader discovery for homeowners.",
+  "description": "Remote MCP server for trusted-services.co.uk: trade/area availability and trader applications for traders, local trader discovery for homeowners.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -14,7 +14,8 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "test:application": "tsx scripts/test-application.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
