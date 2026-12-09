@@ -15,7 +15,10 @@ for (const [name, args] of [
   ["list_trades_and_areas", {}],
   ["check_trade_availability", { trade: "Plumber", area: "Merton" }],
   ["check_trade_availability", { trade: "electrician", area: "Enfield" }],
+  ["check_trade_availability", { trade: "drains", area: "Wallington" }],
+  ["check_trade_availability", { trade: "electrican", area: "Enfield" }],
   ["find_local_traders", { trade: "drainage", area: "wallington" }],
+  ["find_local_traders", { trade: "roofer", area: "Croydon" }],
 ] as const) {
   const res = await client.callTool({ name, arguments: args });
   console.log(`\n${name} ${JSON.stringify(args)}\n`, JSON.stringify(res.structuredContent));

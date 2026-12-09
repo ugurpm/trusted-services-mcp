@@ -1,29 +1,65 @@
-import { DataSource, Trader, TradeAreaSlot, slugify } from "./types.js";
+import { PAGE_DISTRICTS, TRADES } from "./catalog.js";
+import { DataSource, Listing, Trade, slugify } from "./types.js";
 
 /**
- * SAMPLE DATA ONLY, for local development and tests.
- * Names and statuses below are made up and do not reflect the live site.
+ * SAMPLE DATA ONLY, for local development and tests. Trades are the real
+ * catalogue; spot states and listings below are made up and do not reflect
+ * the live site.
  */
-const TRADES = ["electrician", "plumber", "gas-and-boiler", "drainage", "painter-decorator", "handyman"];
-const AREAS = ["enfield", "wallington", "redbridge", "merton"];
+const TAKEN = new Set(["electrician|enfield", "handyman|merton", "drainage-specialist|sutton"]);
 
-const TAKEN: Array<[string, string]> = [
-  ["electrician", "enfield"],
-  ["drainage", "wallington"],
-];
-
-const TRADERS: Trader[] = [
+const SAMPLE_LISTINGS: Listing[] = [
   {
-    name: "Example Electrical Ltd (sample)",
+    businessName: "Example Electrical Ltd (sample)",
     trade: "electrician",
-    area: "enfield",
-    profileUrl: "https://trusted-services.co.uk/example-electrical",
+    district: "Enfield",
+    pageUrl: "https://trusted-services.co.uk/electrician-services/enfield/",
+    status: "active",
+    approved: true,
   },
   {
-    name: "Example Drains (sample)",
-    trade: "drainage",
-    area: "wallington",
-    profileUrl: "https://trusted-services.co.uk/example-drains",
+    businessName: "Example Drains (sample)",
+    trade: "drainage-specialist",
+    district: "Sutton",
+    areaName: "Wallington",
+    pageUrl: "https://trusted-services.co.uk/drain-specialist-services/wallington/",
+    status: "active",
+    approved: true,
+  },
+  {
+    businessName: "Example Handyman (sample)",
+    trade: "handyman",
+    district: "Merton",
+    pageUrl: "https://trusted-services.co.uk/handyman-services/merton/",
+    status: "active",
+    approved: true,
+  },
+  // Never listed: waiting for review.
+  {
+    businessName: "Pending Sparks (sample)",
+    trade: "electrician",
+    district: "Merton",
+    pageUrl: "https://trusted-services.co.uk/electrician-services/merton/",
+    status: "pending",
+    approved: false,
+  },
+  // Never listed: active flag but not approved.
+  {
+    businessName: "Unapproved Handyman (sample)",
+    trade: "handyman",
+    district: "Enfield",
+    pageUrl: "https://trusted-services.co.uk/handyman-services/enfield/",
+    status: "active",
+    approved: false,
+  },
+  // Never listed: approved but suspended.
+  {
+    businessName: "Suspended Drains (sample)",
+    trade: "drainage-specialist",
+    district: "Sutton",
+    pageUrl: "https://trusted-services.co.uk/drain-specialist-services/sutton/",
+    status: "suspended",
+    approved: true,
   },
 ];
 
@@ -33,22 +69,14 @@ export class FixtureDataSource implements DataSource {
   }
 
   async listAreas() {
-    return AREAS;
+    return PAGE_DISTRICTS;
   }
 
-  async getSlot(trade: string, area: string): Promise<TradeAreaSlot> {
-    const t = slugify(trade);
-    const a = slugify(area);
-    if (!TRADES.includes(t) || !AREAS.includes(a)) {
-      return { trade: t, area: a, status: "unknown" };
-    }
-    const taken = TAKEN.some(([tt, aa]) => tt === t && aa === a);
-    return { trade: t, area: a, status: taken ? "taken" : "open" };
+  async isSpotTaken(trade: Trade, district: string) {
+    return TAKEN.has(`${trade.slug}|${slugify(district)}`);
   }
 
-  async findTraders(trade: string, area: string, limit: number) {
-    const t = slugify(trade);
-    const a = slugify(area);
-    return TRADERS.filter((tr) => tr.trade === t && tr.area === a).slice(0, limit);
+  async listListings() {
+    return SAMPLE_LISTINGS;
   }
 }
