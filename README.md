@@ -8,6 +8,22 @@ It is read-only except for one thing: sending a trader's application. It lets AI
 
 Built in TypeScript with the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk), served over **Streamable HTTP** (stateless).
 
+## Use it in Claude
+
+The server is live at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp` (no sign-in). In Claude, go to **Customize > Connectors > Add custom connector** and paste that URL. In Claude Code:
+
+```sh
+claude mcp add --transport http trusted-services https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp
+```
+
+- User guide, example prompts and FAQs: <https://trusted-services.co.uk/claude/>
+- Privacy policy (see "Our connector for AI assistants"): <https://trusted-services.co.uk/privacy-policy/#ai-connector>
+- Support: <https://trusted-services.co.uk/contact/>
+
+## Privacy Policy
+
+Lookups use only what the assistant sends for that request (a trade and a town, borough or postcode) and are not stored. Postcodes are resolved through the public postcodes.io API. Requests are rate-limited with a hashed, per-IP counter that expires within two hours. A trader application is handled exactly like one sent through the website's join form. The server cannot read the user's conversation, memory or files. Full policy, including retention and contact details: <https://trusted-services.co.uk/privacy-policy/>.
+
 ## Two ways to run it
 
 - **WordPress plugin (recommended for production):** `wordpress/ts-mcp/` runs the same tools inside the site at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp`. No separate hosting, live availability is read in-process, and applications go through the real Contact Form 7 form without the reCAPTCHA workaround. See [`wordpress/ts-mcp/readme.md`](wordpress/ts-mcp/readme.md) (Turkish install steps: [`KURULUM.md`](wordpress/ts-mcp/KURULUM.md)).
