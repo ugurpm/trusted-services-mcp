@@ -4,15 +4,20 @@ import { DistrictResolver } from "./data/districts.js";
 import { DataSource } from "./data/types.js";
 import { checkTradeAvailability } from "./tools/checkTradeAvailability.js";
 import { MAX_RESULTS, findLocalTraders } from "./tools/findLocalTraders.js";
+import { ApplicationToolOptions, registerApplicationTools } from "./application/tools.js";
 
 export interface ServerOptions {
   dataSource: DataSource;
   districts: DistrictResolver;
   /** The /join-us/ page. Tools add ?trade=<slug>#apply. */
   applyUrl: string;
+  /** Trader application tools. Omit to leave them off. */
+  application?: Omit<ApplicationToolOptions, "dataSource" | "districts" | "applyUrl">;
 }
 
-/** Every tool on this server is read-only. Keep it that way (see README, Guardrails). */
+/**
+ * Every tool is read-only except submit_trader_application, the one agreed exception (see README, Guardrails).
+ */
 const READ_ONLY = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -33,7 +38,7 @@ const areaOut = z.object({
   otherDistricts: z.array(z.string()).optional(),
 });
 
-export function createServer({ dataSource, districts, applyUrl }: ServerOptions): McpServer {
+export function createServer({ dataSource, districts, applyUrl, application }: ServerOptions): McpServer {
   const server = new McpServer(
     { name: "trusted-services", version: "0.2.0" },
     {
@@ -41,7 +46,9 @@ export function createServer({ dataSource, districts, applyUrl }: ServerOptions)
         "Read-only information about trusted-services.co.uk, a directory with one approved trader per trade per area. " +
         "Use check_trade_availability when a trader asks if their trade is free in an area: share the applyUrl so they can apply on the website. " +
         "Use find_local_traders when a homeowner needs a trader: share the trader's page link, or the request link if none is listed. " +
-        "This server cannot apply, reserve spots, approve traders, take payments, or change anything on the website.",
+        "If the server offers submit_trader_application, it can also send a trader's application exactly like the /join-us/ form: " +
+        "ask for missing answers one at a time, read the summary back, and only send after the trader confirms. " +
+        "This server cannot reserve spots, approve traders, take payments, or change anything else on the website.",
     },
   );
 
@@ -118,6 +125,8 @@ export function createServer({ dataSource, districts, applyUrl }: ServerOptions)
     },
     async ({ trade, area, limit }) => json(await findLocalTraders({ dataSource, districts }, trade, area, limit ?? 5)),
   );
+
+  if (application) registerApplicationTools(server, { ...application, dataSource, districts, applyUrl });
 
   return server;
 }

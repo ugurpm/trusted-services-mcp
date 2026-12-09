@@ -23,7 +23,7 @@ async function connect() {
 }
 
 describe("MCP server", () => {
-  it("exposes three read-only tools", async () => {
+  it("exposes three read-only tools when applications are off", async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(["check_trade_availability", "find_local_traders", "list_trades_and_areas"]);

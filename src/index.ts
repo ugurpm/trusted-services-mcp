@@ -24,12 +24,30 @@ const app = createMcpExpressApp({
 });
 
 app.get("/healthz", (_req: Request, res: Response) => {
-  res.json({ ok: true, dataSource: config.dataSource, districtLookup: config.districtLookup });
+  res.json({
+    ok: true,
+    dataSource: config.dataSource,
+    districtLookup: config.districtLookup,
+    applicationMode: config.applicationMode,
+  });
 });
 
 // Stateless Streamable HTTP: a fresh server + transport per request, no sessions.
 app.post("/mcp", async (req: Request, res: Response) => {
-  const server = createServer({ dataSource, districts, applyUrl: config.applyUrl });
+  const server = createServer({
+    dataSource,
+    districts,
+    applyUrl: config.applyUrl,
+    application:
+      config.applicationMode === "off"
+        ? undefined
+        : {
+            mode: config.applicationMode,
+            wpBaseUrl: config.wpBaseUrl,
+            submitKey: config.mcpSubmitKey,
+            postcodesApi: config.districtLookup === "postcodes" ? config.postcodesApiUrl : "",
+          },
+  });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on("close", () => {
     void transport.close();
@@ -54,5 +72,5 @@ app.get("/mcp", methodNotAllowed);
 app.delete("/mcp", methodNotAllowed);
 
 app.listen(config.port, config.host, () => {
-  console.log(`trusted-services MCP listening on http://${config.host}:${config.port}/mcp (data: ${config.dataSource})`);
+  console.log(`trusted-services MCP listening on http://${config.host}:${config.port}/mcp (data: ${config.dataSource}, applications: ${config.applicationMode})`);
 });

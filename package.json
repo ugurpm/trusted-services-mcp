@@ -1,7 +1,7 @@
 {
   "name": "trusted-services-mcp",
   "version": "0.2.0",
-  "description": "Read-only remote MCP server for trusted-services.co.uk: trade/area availability for traders and local trader discovery for homeowners.",
+  "description": "Remote MCP server for trusted-services.co.uk: trade/area availability and applications for traders and local trader discovery for homeowners.",
   "license": "MIT",
   "private": true,
   "type": "module",
