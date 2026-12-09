@@ -155,6 +155,10 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, typecheck, tests and 
 
 Links handed out by tools carry `utm_source=mcp&utm_medium=ai-assistant` (campaign `trader-apply-link` or `membership-details`) so site analytics can attribute visits and applications.
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Next steps
 
 - Re-check `src/data/membership.ts` against `/join-us/` and the trader terms whenever pricing or terms change (the `/trader-terms/` page could not be fetched on 9 Dec 2026).
