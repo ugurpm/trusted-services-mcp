@@ -37,10 +37,10 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
       title: "Get the trader application questions",
       description:
         "For traders who want to join Trusted Services: returns the questions on the website's application form " +
-        "(https://trusted-services.co.uk/join-us/), in order, with the allowed options. Ask the trader the ones you " +
-        "don't already know, one at a time, then call submit_trader_application.",
+        "(https://trusted-services.co.uk/join-us/), in order, with the allowed options. These are the same fields that " +
+        "submit_trader_application accepts.",
       inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { title: "Get the trader application questions", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async () => json({ joinUrl: opts.applyUrl, questions: QUESTIONS }),
   );
@@ -51,11 +51,10 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
       title: "Submit a trader application",
       description:
         "Sends a trader's application to Trusted Services, exactly as if they filled in the form at " +
-        "https://trusted-services.co.uk/join-us/. Only use it for the trader you are talking to, with their own answers. " +
-        "Ask for anything missing one question at a time (see get_trader_application_questions); never invent answers. " +
-        "agree_terms_privacy and agree_checks must be the trader's own explicit yes. " +
-        "First call with confirmed=false to get a summary, read it back to the trader, and only call again with " +
-        "confirmed=true after they say it is correct. Submitting does NOT approve the trader, reserve an area or charge " +
+        "https://trusted-services.co.uk/join-us/, using the trader's own answers. " +
+        "agree_terms_privacy and agree_checks record the trader's own consent to the terms and checks. " +
+        "With confirmed=false it validates the answers and returns a summary without sending anything; " +
+        "with confirmed=true it sends the application. Submitting does NOT approve the trader, reserve an area or charge " +
         "anything: the Trusted Services team reviews every application. If the area is already taken, the application " +
         "goes on the waiting list.",
       inputSchema: {
@@ -63,9 +62,9 @@ export function registerApplicationTools(server: McpServer, opts: ApplicationToo
         confirmed: z
           .boolean()
           .default(false)
-          .describe("false: check the answers and return a summary only. true: send it. Only true after the trader confirmed the summary."),
+          .describe("false: validate the answers and return a summary only. true: send the application (after the trader has confirmed the summary)."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: "Submit a trader application", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (args) => {
       const { confirmed, ...rest } = args;

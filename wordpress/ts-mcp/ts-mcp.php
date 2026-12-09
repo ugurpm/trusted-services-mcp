@@ -3,7 +3,7 @@
  * Plugin Name:       Trusted Services MCP
  * Plugin URI:        https://github.com/ugurpm/trusted-services-mcp
  * Description:       Public MCP endpoint for AI assistants such as Claude: trade availability, local trader search, membership details and trader applications (via the existing /join-us/ form). Read-only apart from sending applications for review. Never approves, reserves or charges anything.
- * Version:           0.4.0
+ * Version:           0.4.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Trusted Services
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TS_MCP_PLUGIN_VERSION', '0.4.0' );
+define( 'TS_MCP_PLUGIN_VERSION', '0.4.1' );
 define( 'TS_MCP_PLUGIN_DIR', __DIR__ );
 
 require_once __DIR__ . '/includes/Config.php';
