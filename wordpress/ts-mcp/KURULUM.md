@@ -28,11 +28,9 @@ Deneme soruları:
 
 ## 4. Gerçek başvuruları aç (deneme bitince)
 
-`wp-config.php` dosyasına, `/* That's all, stop editing! */` satırının üstüne ekle:
+WordPress paneli → Ayarlar → Trusted Services MCP → "Live" seç → Kaydet. Aynı yerden "Dry run" ya da "Off" ile istediğin an geri alabilirsin.
 
-```php
-define( 'TS_MCP_APPLICATION_MODE', 'live' );
-```
+(İstersen `wp-config.php` dosyasına `define( 'TS_MCP_APPLICATION_MODE', 'live' );` de yazabilirsin; yazarsan ayarlar sayfasındaki seçimi geçersiz kılar.)
 
 Site Cloudflare arkasındaysa şunu da ekle (sınırlar her ziyaretçiye ayrı uygulansın diye):
 

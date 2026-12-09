@@ -42,7 +42,7 @@ The old `wordpress/ts-mcp-application-allowlist.php` snippet and `TS_MCP_SUBMIT_
 
 | Constant | Default | Notes |
 | --- | --- | --- |
-| `TS_MCP_APPLICATION_MODE` | `'dry-run'` | `'off'` hides the application tools, `'dry-run'` checks answers but sends nothing, `'live'` sends the form. |
+| `TS_MCP_APPLICATION_MODE` | `'dry-run'` | `'off'` hides the application tools, `'dry-run'` checks answers but sends nothing, `'live'` sends the form. Can also be set in wp-admin under Settings > Trusted Services MCP; the constant wins when defined. |
 | `TS_MCP_RATE_LIMIT_PER_MINUTE` | `60` | Requests per client IP per minute. `0` = off. |
 | `TS_MCP_RATE_LIMIT_GLOBAL_PER_MINUTE` | `600` | Requests from everyone per minute. `0` = off. |
 | `TS_MCP_APPLICATIONS_PER_HOUR` | `5` | Sent applications per client IP per hour. |
