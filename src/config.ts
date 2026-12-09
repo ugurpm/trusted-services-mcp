@@ -16,6 +16,28 @@ export interface Config {
   applicationMode: ApplicationMode;
   /** Shared secret sent as X-TS-MCP-Key with live applications (see wordpress/ts-mcp-application-allowlist.php). */
   mcpSubmitKey?: string;
+  /** Express "trust proxy" setting: false, true, a hop count, or a list of proxy IPs/subnets. */
+  trustProxy: boolean | number | string;
+  rateLimit: {
+    perIpPerMinute: number;
+    globalPerMinute: number;
+    applicationsPerIpPerHour: number;
+  };
+}
+
+function nonNegativeInt(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) throw new Error(`${name} must be a whole number >= 0, got "${raw}"`);
+  return n;
+}
+
+function parseTrustProxy(raw: string | undefined): boolean | number | string {
+  if (raw === undefined || raw.trim() === "" || raw === "false") return false;
+  if (raw === "true") return true;
+  if (/^\d+$/.test(raw)) return Number(raw);
+  return raw;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -45,5 +67,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     postcodesApiUrl: env.POSTCODES_API_URL ?? "https://api.postcodes.io",
     applicationMode,
     mcpSubmitKey: env.TS_MCP_SUBMIT_KEY || undefined,
+    trustProxy: parseTrustProxy(env.TRUST_PROXY),
+    rateLimit: {
+      perIpPerMinute: nonNegativeInt(env, "RATE_LIMIT_PER_MINUTE", 60),
+      globalPerMinute: nonNegativeInt(env, "RATE_LIMIT_GLOBAL_PER_MINUTE", 600),
+      applicationsPerIpPerHour: nonNegativeInt(env, "RATE_LIMIT_APPLICATIONS_PER_HOUR", 5),
+    },
   };
 }
