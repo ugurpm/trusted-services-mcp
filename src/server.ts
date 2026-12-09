@@ -112,8 +112,8 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
       description:
         "For traders: what Trusted Services membership costs, what it includes, the minimum term and cancellation, " +
         "eligibility and the checks done before a page goes live, and the steps after applying. " +
-        "Taken from the public join page; quote it as written and share sourceUrl for the full and current terms. " +
-        "Do not promise a number of enquiries, jobs or approval.",
+        "Taken word for word from the public join page; sourceUrl links to the full and current terms. " +
+        "It states facts only and makes no promise of enquiries, jobs or approval.",
       inputSchema: {},
       outputSchema: {
         checkedOn: z.string(),
@@ -163,7 +163,7 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
       description:
         "For homeowners: find approved Trusted Services traders for a job in an area, with links to their pages. " +
         "Accepts a trade name and a town, London borough or postcode. Only active, approved traders are returned. " +
-        "If none is listed, share requestUrl so the homeowner can ask Trusted Services to find someone.",
+        "If none is listed, the result includes requestUrl, a page where the homeowner can ask Trusted Services to find someone.",
       inputSchema: {
         trade: z.string().min(1).max(80).describe("Trade needed, e.g. plumber, electrician, handyman"),
         area: z.string().min(1).max(80).describe("Town, London borough or UK postcode, e.g. Ilford, Redbridge, IG1 1AA"),
