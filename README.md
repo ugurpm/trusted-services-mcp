@@ -156,4 +156,3 @@ npm run smoke      # against a running server
 - Add short-lived caching for spot and postcodes.io reads.
 - Deploy behind HTTPS and decide on auth (public read-only vs. OAuth).
 - Install the reCAPTCHA allowlist snippet on the site, set `TS_MCP_SUBMIT_KEY` on both sides, then switch `APPLICATION_MODE=live`.
-- Consider rate limiting `submit_trader_application` per client once the server is public.
