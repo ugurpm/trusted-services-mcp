@@ -1,0 +1,60 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { describe, expect, it } from "vitest";
+import { StaticDistrictResolver } from "../src/data/districts.js";
+import { WordPressDataSource } from "../src/data/wordpress.js";
+import { createServer } from "../src/server.js";
+import { fakeFetch } from "./helpers.js";
+
+async function connect() {
+  const { fn, calls } = fakeFetch({
+    "district=Enfield": { body: { taken: true } },
+    "/wp-json/ts/v1/spot": { body: { taken: false } },
+  });
+  const server = createServer({
+    dataSource: new WordPressDataSource("https://trusted-services.co.uk", fn),
+    districts: new StaticDistrictResolver(),
+    applyUrl: "https://trusted-services.co.uk/join-us/",
+  });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "test", version: "0.0.0" });
+  await Promise.all([server.connect(a), client.connect(b)]);
+  return { client, calls };
+}
+
+describe("MCP server", () => {
+  it("exposes three read-only tools", async () => {
+    const { client } = await connect();
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(["check_trade_availability", "find_local_traders", "list_trades_and_areas"]);
+    for (const t of tools) {
+      expect(t.annotations?.readOnlyHint).toBe(true);
+      expect(t.annotations?.destructiveHint).toBe(false);
+    }
+  });
+
+  it("checks availability end to end against the (faked) live endpoint", async () => {
+    const { client, calls } = await connect();
+    const taken = await client.callTool({ name: "check_trade_availability", arguments: { trade: "sparky", area: "Enfield" } });
+    expect(taken.structuredContent).toMatchObject({ status: "taken", trade: "Electrician" });
+    const open = await client.callTool({ name: "check_trade_availability", arguments: { trade: "plumber", area: "Wallington" } });
+    expect(open.structuredContent).toMatchObject({ status: "available", area: { district: "Sutton" } });
+    expect(calls.every((c) => c.method === "GET")).toBe(true);
+  });
+
+  it("finds real catalogue traders and returns no contact details", async () => {
+    const { client } = await connect();
+    const res = await client.callTool({ name: "find_local_traders", arguments: { trade: "gas engineer", area: "Ilford" } });
+    expect(res.structuredContent).toMatchObject({
+      status: "found",
+      traders: [{ businessName: "YM Plumbing", profileUrl: "https://trusted-services.co.uk/gas-engineer-boiler-services/redbridge/" }],
+    });
+    expect(JSON.stringify(res.structuredContent)).not.toMatch(/07\d{9}|@/);
+  });
+
+  it("lists the 30 trades", async () => {
+    const { client } = await connect();
+    const res = await client.callTool({ name: "list_trades_and_areas", arguments: {} });
+    expect((res.structuredContent as { trades: string[] }).trades).toHaveLength(30);
+  });
+});
