@@ -24,7 +24,7 @@ describe("check_trade_availability", () => {
   it("available: links to the join form with the trade prefilled", async () => {
     const r = await checkTradeAvailability(deps, "plumber", "Merton");
     expect(r).toMatchObject({ status: "available", trade: "Plumber", waitingList: false });
-    expect(r.applyUrl).toBe("https://trusted-services.co.uk/join-us/?trade=plumber#apply");
+    expect(r.applyUrl).toBe("https://trusted-services.co.uk/join-us/?trade=plumber&utm_source=mcp&utm_medium=ai-assistant&utm_campaign=trader-apply-link#apply");
     expect(r.message).toMatch(/reviewed/);
   });
 

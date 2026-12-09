@@ -23,6 +23,7 @@ for (const [name, args] of [
   ["check_trade_availability", { trade: "electrican", area: "Enfield" }],
   ["find_local_traders", { trade: "drainage", area: "wallington" }],
   ["find_local_traders", { trade: "roofer", area: "Croydon" }],
+  ["get_membership_details", {}],
   ...(tools.some((t) => t.name === "get_trader_application_questions")
     ? ([["get_trader_application_questions", {}]] as const)
     : []),

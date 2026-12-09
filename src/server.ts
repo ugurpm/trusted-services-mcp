@@ -2,7 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { DistrictResolver } from "./data/districts.js";
 import { DataSource } from "./data/types.js";
-import { checkTradeAvailability } from "./tools/checkTradeAvailability.js";
+import { CHECKED_ON, MEMBERSHIP, SOURCES } from "./data/membership.js";
+import { checkTradeAvailability, withUtm } from "./tools/checkTradeAvailability.js";
 import { MAX_RESULTS, findLocalTraders } from "./tools/findLocalTraders.js";
 import { ApplicationToolOptions, registerApplicationTools } from "./application/tools.js";
 
@@ -32,6 +33,13 @@ function json(data: unknown) {
   };
 }
 
+function membershipApplyUrl(joinUsUrl: string): string {
+  const url = withUtm(new URL(joinUsUrl));
+  url.searchParams.set("utm_campaign", "membership-details");
+  url.hash = "apply";
+  return url.toString();
+}
+
 const areaOut = z.object({
   input: z.string(),
   district: z.string().optional(),
@@ -45,6 +53,7 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
       instructions:
         "Read-only information about trusted-services.co.uk, a directory with one approved trader per trade per area. " +
         "Use check_trade_availability when a trader asks if their trade is free in an area: share the applyUrl so they can apply on the website. " +
+        "Use get_membership_details when a trader asks what membership costs, includes or requires, and quote it rather than guessing. " +
         "Use find_local_traders when a homeowner needs a trader: share the trader's page link, or the request link if none is listed. " +
         "If the server offers submit_trader_application, it can also send a trader's application exactly like the /join-us/ form: " +
         "ask for missing answers one at a time, read the summary back, and only send after the trader confirms. " +
@@ -94,6 +103,57 @@ export function createServer({ dataSource, districts, applyUrl, application }: S
       annotations: READ_ONLY,
     },
     async ({ trade, area }) => json(await checkTradeAvailability({ dataSource, districts, applyUrl }, trade, area)),
+  );
+
+  server.registerTool(
+    "get_membership_details",
+    {
+      title: "Get Trusted Services membership details",
+      description:
+        "For traders: what Trusted Services membership costs, what it includes, the minimum term and cancellation, " +
+        "eligibility and the checks done before a page goes live, and the steps after applying. " +
+        "Taken from the public join page; quote it as written and share sourceUrl for the full and current terms. " +
+        "Do not promise a number of enquiries, jobs or approval.",
+      inputSchema: {},
+      outputSchema: {
+        checkedOn: z.string(),
+        sourceUrl: z.string(),
+        price: z.object({
+          summary: z.string(),
+          monthlyExVat: z.number(),
+          monthlyIncVat: z.number(),
+          currency: z.string(),
+          freePeriod: z.string(),
+          commission: z.string(),
+          card: z.string(),
+        }),
+        term: z.object({ minimumTerm: z.string(), cancellation: z.string() }),
+        includes: z.array(z.string()),
+        exclusivity: z.string(),
+        coverage: z.string(),
+        eligibility: z.object({ required: z.array(z.string()), optional: z.array(z.string()), websiteNeeded: z.boolean() }),
+        checks: z.array(z.string()),
+        steps: z.array(z.string()),
+        notGuaranteed: z.array(z.string()),
+        applyUrl: z.string(),
+        links: z.record(z.string(), z.string()),
+      },
+      annotations: { ...READ_ONLY, openWorldHint: false },
+    },
+    async () =>
+      json({
+        checkedOn: CHECKED_ON,
+        sourceUrl: SOURCES.joinUs,
+        ...MEMBERSHIP,
+        applyUrl: membershipApplyUrl(applyUrl),
+        links: {
+          howWeCheckTradespeople: SOURCES.howWeCheck,
+          traderTerms: SOURCES.traderTerms,
+          termsAndConditions: SOURCES.termsAndConditions,
+          privacyPolicy: SOURCES.privacy,
+          contact: SOURCES.contact,
+        },
+      }),
   );
 
   server.registerTool(
