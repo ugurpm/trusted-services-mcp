@@ -25,6 +25,7 @@ function ts_test_reset(): void {
 		'spot'       => array(),
 		'cf7'        => null,
 		'cf7_seen'   => null,
+		'options'    => array(),
 	);
 	$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 	$_POST                  = array( 'untouched' => 'yes' );
@@ -67,6 +68,12 @@ function __return_true() {
 }
 
 // Transients.
+function get_option( $k, $default = false ) {
+	return array_key_exists( $k, $GLOBALS['ts_test']['options'] ?? array() ) ? $GLOBALS['ts_test']['options'][ $k ] : $default;
+}
+function is_admin() {
+	return false;
+}
 function get_transient( $k ) {
 	return $GLOBALS['ts_test']['transients'][ $k ] ?? false;
 }

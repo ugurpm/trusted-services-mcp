@@ -61,6 +61,21 @@ $valid_app = array(
 );
 
 test(
+	'application mode comes from the settings page option when no constant is set',
+	function () {
+		eq( TS_MCP\Config::get( 'application_mode' ), 'dry-run', 'default dry-run' );
+		$GLOBALS['ts_test']['options']['ts_mcp_application_mode'] = 'live';
+		TS_MCP\Config::reset();
+		eq( TS_MCP\Config::get( 'application_mode' ), 'live', 'option live' );
+		$GLOBALS['ts_test']['options']['ts_mcp_application_mode'] = 'bogus';
+		TS_MCP\Config::reset();
+		eq( TS_MCP\Config::get( 'application_mode' ), 'dry-run', 'bad option falls back' );
+		eq( TS_MCP\Settings::sanitize_mode( 'off' ), 'off', 'sanitize keeps valid' );
+		eq( TS_MCP\Settings::sanitize_mode( '<b>' ), 'dry-run', 'sanitize rejects junk' );
+	}
+);
+
+test(
 	'initialize negotiates the protocol version and sends instructions',
 	function () {
 		$r = rpc( 'initialize', array( 'protocolVersion' => '2025-06-18', 'capabilities' => (object) array(), 'clientInfo' => array( 'name' => 't', 'version' => '1' ) ) );
