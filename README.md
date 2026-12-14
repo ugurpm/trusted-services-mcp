@@ -10,12 +10,13 @@ Built in TypeScript with the official [`@modelcontextprotocol/sdk`](https://gith
 
 ## Connect it to your AI assistant
 
-The server is live at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp` (no sign-in, no API key). Any MCP client that supports remote Streamable HTTP servers can use it, including Claude, ChatGPT (where custom MCP servers are enabled), Cursor and VS Code. In Claude, go to **Customize > Connectors > Add custom connector** and paste that URL. In Claude Code:
+The server is live at `https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp` (no sign-in, no API key). Any MCP client that supports remote Streamable HTTP servers can use it, including Claude, ChatGPT (where custom MCP servers are enabled), Cursor and VS Code. In Claude, the easiest way is the listing in Claude's Connectors Directory: <https://claude.ai/directory/connectors/trusted-services> (click **Connect**). You can also go to **Customize > Connectors > Add custom connector** and paste that URL. In Claude Code:
 
 ```sh
 claude mcp add --transport http trusted-services https://trusted-services.co.uk/wp-json/ts-mcp/v1/mcp
 ```
 
+- Claude Connectors Directory listing: <https://claude.ai/directory/connectors/trusted-services>
 - User guide, setup for each client, example prompts and FAQs: <https://trusted-services.co.uk/mcp/>
 - Privacy policy (see "Our MCP server for AI assistants"): <https://trusted-services.co.uk/privacy-policy/#ai-connector>
 - Support: <https://trusted-services.co.uk/contact/>
