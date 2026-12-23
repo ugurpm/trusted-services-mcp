@@ -93,12 +93,12 @@ the live site: every successful submission emails the team as a real application
 
 Set `DATA_SOURCE`:
 
-- `wordpress` (default): **live availability** from the site's public, read-only plugin route `GET /wp-json/ts/v1/spot?trade=<join-us label>&district=<council district>` → `{"taken": true|false}`. Trades and trader listings come from the catalogue in `src/data/catalog.ts`.
+- `wordpress` (default): **live availability** from the site's public, read-only plugin route `GET /wp-json/ts/v1/spot?trade=<join-us label>&district=<council district>` → `{"taken": true|false}`. Trader listings are also live, from `GET /wp-json/ts-mcp/v1/listings` (the WordPress plugin in this repo). Trades come from the catalogue in `src/data/catalog.ts`.
 - `fixtures`: made-up sample data in `src/data/fixtures.ts`, no network calls. For development and tests.
 
-**Trader listings are a static catalogue for now.** WordPress doesn't expose traders through any API; they only appear as content on Elementor pages like `/electrician-services/enfield/`. `catalog.ts` lists the traders named on published pages as of 9 Dec 2026 (name and page link only; phone numbers stay on the page). Update it when a page changes, or replace it with a read-only `ts/v1` listings route in the plugin, which would keep WordPress the single source of truth.
+**Trader listings are read live from WordPress.** The plugin builds them on every request from the ts plugin's Area pages setting and trader records (name and page link only; phone numbers stay on the page). Traders appear and disappear with their record; nothing needs a release.
 
-A spot counts as **taken** if the endpoint says so **or** an active, approved trader is listed on its published page. The endpoint seems to know only each trader's main trade: Plumber in Redbridge (YM Plumbing) and Painter & decorator in Merton (Mss Home Improvement) are filled, but the endpoint, and so the `/join-us/` form, show them as free (checked 9 Dec 2026). The fix belongs in the `ts` plugin; until then the catalogue covers it.
+A spot counts as **taken** if the endpoint says so **or** an active, approved trader is listed on its published page. The endpoint knows only each trader's main trade, so extra pages (e.g. Plumber in Redbridge) would read as free; the WordPress plugin corrects its answer.
 
 ## Running locally
 
@@ -154,7 +154,7 @@ src/
   config.ts                        Environment config
   data/types.ts                    Read-only DataSource interface, Listing, isListable()
   data/membership.ts               Membership facts from the public site pages, with the date checked
-  data/catalog.ts                  Trades, published trader listings, known districts (checked 9 Dec 2026)
+  data/catalog.ts                  Trades, known districts (checked 9 Dec 2026)
   data/districts.ts                Town/postcode -> council district (built-in list + postcodes.io)
   data/wordpress.ts                GET-only client for the live spot endpoint
   data/fixtures.ts                 Sample data for development and tests
@@ -191,7 +191,6 @@ This repository is public for reading only and does not accept outside contribut
 
 - Re-check `src/data/membership.ts` against `/join-us/` and the trader terms whenever pricing or terms change (the `/trader-terms/` page could not be fetched on 9 Dec 2026).
 
-- Add a read-only listings route to the `ts` plugin (active, approved traders with page URLs) and switch `listListings()` to it, retiring the static catalogue.
-- Make the `ts` plugin record second trades (Plumber/Redbridge, Painter & decorator/Merton) so the endpoint and join form show them as taken. Until then the WordPress plugin corrects the endpoint's answer (`TS_MCP_FIX_SPOT_ENDPOINT`).
+- Make the `ts` plugin record second trades (e.g. Plumber/Redbridge) so the endpoint and join form show them as taken. Until then the WordPress plugin corrects the endpoint's answer (`TS_MCP_FIX_SPOT_ENDPOINT`).
 - Install the WordPress plugin when the site is back up (see `wordpress/ts-mcp/KURULUM.md`), test in dry-run, then set `TS_MCP_APPLICATION_MODE` to `live`.
 - Connect it in Claude as a custom connector and run the trader and homeowner test conversations.

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LISTINGS, TRADES } from "../src/data/catalog.js";
+import { TRADES } from "../src/data/catalog.js";
 import { WordPressDataSource } from "../src/data/wordpress.js";
-import { isListable } from "../src/data/types.js";
-import { fakeFetch } from "./helpers.js";
+import { LIVE_LISTINGS, fakeFetch } from "./helpers.js";
 
 const gas = TRADES.find((t) => t.slug === "gas-engineer-boiler")!;
 
@@ -25,12 +24,13 @@ describe("WordPressDataSource", () => {
     await expect(odd.isSpotTaken(gas, "Redbridge")).rejects.toThrow(/Unexpected/);
   });
 
-  it("catalogue listings are all listable, use known trades and site URLs", () => {
-    const slugs = new Set(TRADES.map((t) => t.slug));
-    for (const l of LISTINGS) {
-      expect(isListable(l)).toBe(true);
-      expect(slugs.has(l.trade)).toBe(true);
-      expect(l.pageUrl).toMatch(/^https:\/\/trusted-services\.co\.uk\/[a-z-]+-services\/[a-z-]+\/$/);
-    }
+  it("reads trader listings live and rejects an unexpected body", async () => {
+    const { fn, calls } = fakeFetch({ "/wp-json/ts-mcp/v1/listings": { body: { listings: LIVE_LISTINGS } } });
+    const wp = new WordPressDataSource("https://trusted-services.co.uk", fn);
+    expect(await wp.listListings()).toEqual(LIVE_LISTINGS);
+    await wp.listListings();
+    expect(calls).toHaveLength(2); // Never cached.
+    const odd = new WordPressDataSource("https://x.test", fakeFetch({ "/listings": { body: {} } }).fn);
+    await expect(odd.listListings()).rejects.toThrow(/Unexpected/);
   });
 });

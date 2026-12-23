@@ -1,6 +1,6 @@
 import { URLS } from "../data/catalog.js";
 import { DistrictResolver } from "../data/districts.js";
-import { DataSource, isListable } from "../data/types.js";
+import { DataSource, isListable, Listing } from "../data/types.js";
 import { resolveTrade, suggestTrades } from "./resolveTrade.js";
 
 /** The only trader fields ever returned. Contact details stay on the trader's page. */
@@ -67,7 +67,19 @@ export async function findLocalTraders(
 
   const cap = Math.max(1, Math.min(Math.floor(limit) || 5, MAX_RESULTS));
   const district = area.district.toLowerCase();
-  const traders = (await deps.dataSource.listListings())
+  let listings: Listing[];
+  try {
+    listings = await deps.dataSource.listListings();
+  } catch {
+    return {
+      ...base,
+      status: "lookup_failed",
+      area: { input: areaInput, district: area.district },
+      traders: [],
+      message: "We couldn't look up traders just now. Send a request on the website and Trusted Services will try to help.",
+    };
+  }
+  const traders = listings
     .filter(isListable)
     .filter((l) => l.trade === trade.slug && l.district.toLowerCase() === district)
     .sort((a, b) => a.businessName.localeCompare(b.businessName))

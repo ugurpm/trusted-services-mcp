@@ -45,5 +45,5 @@ Sonra Claude'dan bir deneme başvurusu gönder, normal başvuru e-postasının g
 - Eklenti hiçbir şeyi onaylamaz, yer ayırmaz, ücret almaz. Başvurular /join-us/ formundan gelmiş gibi aynı e-postayla gelir, sen yine elle incelersin.
 - Eski `ts-mcp-application-allowlist.php` dosyası ve `TS_MCP_SUBMIT_KEY` artık gerekmiyor (onlar ayrı Node sunucusu içindi). Kurduysan kaldırabilirsin.
 - Eklenti, ts eklentisindeki "ikinci meslek boş görünüyor" hatasını da düzeltiyor: Redbridge'de Plumber ve Merton'da Painter & decorator artık join formunda da dolu görünecek. ts eklentisi düzeltilince `define( 'TS_MCP_FIX_SPOT_ENDPOINT', false );` ile kapatılabilir.
-- Yeni bir usta yayına girdiğinde listeye eklenmesi gerekiyor (Claude'a "yeni ustayı MCP'ye ekle" demen yeterli, eklentinin yeni sürümünü hazırlar).
+- Usta listesi otomatik: eklenti, yayındaki ustaları her istekte ts eklentisinin kayıtlarından ve "Area pages" ayarından okur. Usta eklemek ya da çıkarmak için yeni sürüm gerekmez.
 - Sınırlar: bir kullanıcı dakikada 60 istek, saatte 5 başvuru; tüm site günde en fazla 50 başvuru.

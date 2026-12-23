@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { StaticDistrictResolver } from "../src/data/districts.js";
 import { WordPressDataSource } from "../src/data/wordpress.js";
 import { createServer } from "../src/server.js";
-import { fakeFetch } from "./helpers.js";
+import { LIVE_LISTINGS, fakeFetch } from "./helpers.js";
 
 // Talks to the WordPress plugin (wordpress/ts-mcp) through PHP's built-in server and a real MCP client,
 // and checks it answers exactly like this server. Skipped when PHP is not installed.
@@ -36,6 +36,7 @@ describe.skipIf(!hasPhp)("WordPress plugin parity", () => {
     const { fn } = fakeFetch({
       "trade=Electrician&district=Enfield": { body: { taken: true } },
       "/wp-json/ts/v1/spot": { body: { taken: false } },
+      "/wp-json/ts-mcp/v1/listings": { body: { listings: LIVE_LISTINGS } },
     });
     const server = createServer({
       dataSource: new WordPressDataSource("https://trusted-services.co.uk", fn),

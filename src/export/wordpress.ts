@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { BUSINESS_SIZES, BUSINESS_TYPES, CF7_FORM, EMERGENCY, HEARD, INSURANCE, QUESTIONS, TRADES as FORM_TRADES, YEARS_TRADING } from "../application/form.js";
-import { LISTINGS, LONDON_BOROUGHS, PAGE_DISTRICTS, PLACE_ALIASES, TRADES, URLS } from "../data/catalog.js";
+import { LONDON_BOROUGHS, PAGE_DISTRICTS, PLACE_ALIASES, TRADES, URLS } from "../data/catalog.js";
 import { StaticDistrictResolver } from "../data/districts.js";
 import { FixtureDataSource } from "../data/fixtures.js";
 import { CHECKED_ON, MEMBERSHIP, SOURCES } from "../data/membership.js";
@@ -35,7 +35,6 @@ export function exportCatalog() {
     utm: MCP_UTM,
     maxResults: MAX_RESULTS,
     trades: TRADES,
-    listings: LISTINGS,
     pageDistricts: PAGE_DISTRICTS,
     londonBoroughs: LONDON_BOROUGHS,
     placeAliases: PLACE_ALIASES,

@@ -1,4 +1,4 @@
-import { LISTINGS, PAGE_DISTRICTS, TRADES } from "./catalog.js";
+import { PAGE_DISTRICTS, TRADES } from "./catalog.js";
 import { DataSource, Listing, Trade } from "./types.js";
 
 /**
@@ -13,9 +13,11 @@ import { DataSource, Listing, Trade } from "./types.js";
  *   -> {"taken": true|false}. It does not validate input (unknown values answer
  *   "not taken"), so the tools validate trade and district before calling it.
  *
- * Static (src/data/catalog.ts): trades, page districts and trader listings.
- * The site has no public trader API yet; listings are copied from published
- * service pages. A read-only ts/v1 route for listings would replace them.
+ * Live: trader listings, from this repo's WordPress plugin
+ *   GET /wp-json/ts-mcp/v1/listings -> {"listings": Listing[]}, read from the
+ *   trader records on every request, so removed traders disappear at once.
+ *
+ * Static (src/data/catalog.ts): trades and page districts.
  */
 export class WordPressDataSource implements DataSource {
   constructor(
@@ -54,6 +56,8 @@ export class WordPressDataSource implements DataSource {
   }
 
   async listListings(): Promise<Listing[]> {
-    return LISTINGS;
+    const body = await this.getJson<{ listings?: unknown }>("/wp-json/ts-mcp/v1/listings");
+    if (!Array.isArray(body?.listings)) throw new Error("Unexpected response from /ts-mcp/v1/listings");
+    return body.listings as Listing[];
   }
 }
