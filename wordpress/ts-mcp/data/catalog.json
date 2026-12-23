@@ -333,65 +333,6 @@
       ]
     }
   ],
-  "listings": [
-    {
-      "businessName": "BEYDILLI BRIGHT LTD",
-      "trade": "electrician",
-      "district": "Enfield",
-      "pageUrl": "https://trusted-services.co.uk/electrician-services/enfield/",
-      "status": "active",
-      "approved": true
-    },
-    {
-      "businessName": "TURNA DECORATIONS LTD",
-      "trade": "fly-screen-installation",
-      "district": "Enfield",
-      "pageUrl": "https://trusted-services.co.uk/fly-screen-installation-services/enfield/",
-      "status": "active",
-      "approved": true
-    },
-    {
-      "businessName": "YM Plumbing",
-      "trade": "gas-engineer-boiler",
-      "district": "Redbridge",
-      "pageUrl": "https://trusted-services.co.uk/gas-engineer-boiler-services/redbridge/",
-      "status": "active",
-      "approved": true
-    },
-    {
-      "businessName": "YM Plumbing",
-      "trade": "plumber",
-      "district": "Redbridge",
-      "pageUrl": "https://trusted-services.co.uk/plumbing-services/redbridge/",
-      "status": "active",
-      "approved": true
-    },
-    {
-      "businessName": "Mss Home Improvement Ltd",
-      "trade": "handyman",
-      "district": "Merton",
-      "pageUrl": "https://trusted-services.co.uk/handyman-services/merton/",
-      "status": "active",
-      "approved": true
-    },
-    {
-      "businessName": "Mss Home Improvement Ltd",
-      "trade": "painter-and-decorator",
-      "district": "Merton",
-      "pageUrl": "https://trusted-services.co.uk/painter-decorator-services/merton/",
-      "status": "active",
-      "approved": true
-    },
-    {
-      "businessName": "555 Drains LTD",
-      "trade": "drainage-specialist",
-      "district": "Sutton",
-      "areaName": "Wallington",
-      "pageUrl": "https://trusted-services.co.uk/drain-specialist-services/wallington/",
-      "status": "active",
-      "approved": true
-    }
-  ],
   "pageDistricts": [
     "Enfield",
     "Haringey",

@@ -29,6 +29,7 @@ function ts_test_reset(): void {
 	);
 	$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 	$_POST                  = array( 'untouched' => 'yes' );
+	ts_test_traders();
 	TS_MCP\Config::reset();
 	TS_MCP\Application::reset();
 	WPCF7_Submission::$instance = null;
@@ -209,6 +210,74 @@ function ts_test_post( $body ): array {
 		'json'    => $json,
 		'data'    => json_decode( $json, true ),
 	);
+}
+
+// The ts-trader-onboarding plugin, faked: Area pages setting, trader records and their live / holder state.
+function ts_test_traders(): void {
+	$GLOBALS['ts_test']['area_pages'] = implode(
+		"\n",
+		array(
+			'# comment',
+			'1 | Electrician | Enfield | Enfield',
+			'2 | Drainage specialist | Sutton | Wallington',
+			'3 | Plumber | Redbridge | Redbridge | 103',
+			'4 | Gas engineer / Boiler | Redbridge | Redbridge | 103',
+			'5 | Painter / Decorator | Merton | Merton',
+			'broken line',
+		)
+	);
+	$GLOBALS['ts_test']['pages']   = array(
+		1 => '/electrician-services/enfield/',
+		2 => '/drain-specialist-services/wallington/',
+		3 => '/plumbing-services/redbridge/',
+		4 => '/gas-engineer-boiler-services/redbridge/',
+		5 => '/painter-decorator-services/merton/',
+	);
+	$GLOBALS['ts_test']['traders'] = array(
+		101 => array( 'key' => 'electrician|enfield', 'pub_name' => 'Test Electric Ltd', 'pub_phone' => '07700900001', 'live' => true, 'holds' => true ),
+		102 => array( 'key' => 'drainage-specialist|sutton', 'pub_name' => 'Test Drains Ltd', 'pub_phone' => '07700900002', 'live' => true, 'holds' => true ),
+		103 => array( 'key' => 'gas-engineer-boiler|redbridge', 'pub_name' => 'Test Heating', 'pub_phone' => '07700900003', 'live' => true, 'holds' => true ),
+	);
+}
+function get_post_status( $id ) {
+	return isset( $GLOBALS['ts_test']['pages'][ $id ] ) ? 'publish' : false;
+}
+function get_permalink( $id ) {
+	return 'https://trusted-services.co.uk' . $GLOBALS['ts_test']['pages'][ $id ];
+}
+class TS_TO_Settings {
+	public static function get( $k ) {
+		return $GLOBALS['ts_test'][ $k ] ?? '';
+	}
+}
+class TS_TO_Records {
+	public static function make_key( $trade, $district ) {
+		$slug = function ( $s ) {
+			return trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( $s ) ), '-' );
+		};
+		return $slug( $trade ) . '|' . $slug( $district );
+	}
+	public static function meta( $id, $k ) {
+		return $GLOBALS['ts_test']['traders'][ $id ][ $k ] ?? '';
+	}
+}
+function ts_test_find_trader( $key, $flag ) {
+	foreach ( $GLOBALS['ts_test']['traders'] as $id => $t ) {
+		if ( $t['key'] === $key && $t[ $flag ] ) {
+			return $id;
+		}
+	}
+	return 0;
+}
+class TS_TO_Activation {
+	public static function live_trader_for_key( $key ) {
+		return ts_test_find_trader( $key, 'live' );
+	}
+}
+class TS_TO_Workflow {
+	public static function claim_holder( $key ) {
+		return ts_test_find_trader( $key, 'holds' );
+	}
 }
 
 // Contact Form 7.

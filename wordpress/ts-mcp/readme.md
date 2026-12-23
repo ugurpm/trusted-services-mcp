@@ -55,9 +55,9 @@ Filters: `ts_mcp_config` (all settings), `ts_mcp_listings` and `ts_mcp_trades` (
 
 ## Second trades show as free (ts plugin bug) and the workaround
 
-The ts-trader-onboarding plugin's `GET /ts/v1/spot` only knows a trader's main trade. So Plumber/Redbridge (YM Plumbing, main trade Gas) and Painter & decorator/Merton (Mss Home Improvement, main trade Handyman) answer `taken: false`, on the `/join-us/` form too.
+The ts-trader-onboarding plugin's `GET /ts/v1/spot` only knows a trader's main trade. So Plumber/Redbridge (YM Plumbing, main trade Gas) answers `taken: false`, on the `/join-us/` form too.
 
-This plugin corrects that answer: when `/ts/v1/spot` says free for a trade + district that has a published, approved listing in `data/catalog.json`, it answers taken. That fixes the join form as well. Turn it off with `define( 'TS_MCP_FIX_SPOT_ENDPOINT', false );` once the ts plugin is fixed properly.
+This plugin corrects that answer: when `/ts/v1/spot` says free for a trade + district that a live trader shows on a page, or that a trader holds as an extra page (5th column of the Area pages line), it answers taken. That fixes the join form as well. Turn it off with `define( 'TS_MCP_FIX_SPOT_ENDPOINT', false );` once the ts plugin is fixed properly.
 
 The proper fix belongs in ts-trader-onboarding: when it decides whether a spot is taken, it should match every trade an approved trader holds (main and additional trades), not only the main one. Its source is not in this repository, so that change has to be made there.
 
@@ -65,7 +65,7 @@ The proper fix belongs in ts-trader-onboarding: when it decides whether a spot i
 
 `data/tools.json` and `data/catalog.json` are generated from the Node server's sources (`npm run export:wp`). Do not edit them by hand: change `src/data/catalog.ts`, `src/data/membership.ts` or `src/application/form.ts`, then run the export. A test fails when they are out of date.
 
-When a new trader goes live, add them to `LISTINGS` in `src/data/catalog.ts`, run `npm run export:wp` and `npm run zip:wp`, and update the plugin. (A read-only listings route in the ts plugin would remove this step.)
+Trader listings are not in these files. `includes/Listings.php` reads them on every request from the ts-trader-onboarding plugin (Area pages setting + trader records), so adding or removing a trader never needs a new plugin version. `GET /wp-json/ts-mcp/v1/listings` returns the same public facts (business name, trade, district, page link) for the Node server.
 
 ## WordPress Abilities
 

@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import { StaticDistrictResolver } from "../src/data/districts.js";
 import { WordPressDataSource } from "../src/data/wordpress.js";
 import { createServer } from "../src/server.js";
-import { fakeFetch } from "./helpers.js";
+import { LIVE_LISTINGS, fakeFetch } from "./helpers.js";
 
 async function connect() {
   const { fn, calls } = fakeFetch({
     "district=Enfield": { body: { taken: true } },
     "/wp-json/ts/v1/spot": { body: { taken: false } },
+    "/wp-json/ts-mcp/v1/listings": { body: { listings: LIVE_LISTINGS } },
   });
   const server = createServer({
     dataSource: new WordPressDataSource("https://trusted-services.co.uk", fn),
@@ -70,9 +71,7 @@ describe("MCP server", () => {
     const { client } = await connect();
     for (const [trade, area] of [
       ["Plumber", "Redbridge"],
-      ["Painter & decorator", "Merton"],
       ["Gas engineer / Boiler", "Ilford"],
-      ["handyman", "Wimbledon"],
       ["drains", "Wallington"],
     ]) {
       const res = await client.callTool({ name: "check_trade_availability", arguments: { trade, area } });
@@ -80,12 +79,12 @@ describe("MCP server", () => {
     }
   });
 
-  it("finds real catalogue traders and returns no contact details", async () => {
+  it("finds live traders and returns no contact details", async () => {
     const { client } = await connect();
     const res = await client.callTool({ name: "find_local_traders", arguments: { trade: "gas engineer", area: "Ilford" } });
     expect(res.structuredContent).toMatchObject({
       status: "found",
-      traders: [{ businessName: "YM Plumbing", profileUrl: "https://trusted-services.co.uk/gas-engineer-boiler-services/redbridge/" }],
+      traders: [{ businessName: "Test Heating", profileUrl: "https://trusted-services.co.uk/gas-engineer-boiler-services/redbridge/" }],
     });
     expect(JSON.stringify(res.structuredContent)).not.toMatch(/07\d{9}|@/);
   });

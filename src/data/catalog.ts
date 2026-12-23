@@ -1,4 +1,4 @@
-import { Listing, Trade, slugify } from "./types.js";
+import { Trade, slugify } from "./types.js";
 
 /**
  * Fixed catalogue of what trusted-services.co.uk offers, checked against the
@@ -50,70 +50,6 @@ export const TRADES: Trade[] = [
 ];
 
 const SITE = "https://trusted-services.co.uk";
-
-/**
- * Traders shown on published service pages, as of 9 Dec 2026. Only names that
- * appear on the public page are included; contact details stay on the page.
- */
-export const LISTINGS: Listing[] = [
-  {
-    businessName: "BEYDILLI BRIGHT LTD",
-    trade: "electrician",
-    district: "Enfield",
-    pageUrl: `${SITE}/electrician-services/enfield/`,
-    status: "active",
-    approved: true,
-  },
-  {
-    businessName: "TURNA DECORATIONS LTD",
-    trade: "fly-screen-installation",
-    district: "Enfield",
-    pageUrl: `${SITE}/fly-screen-installation-services/enfield/`,
-    status: "active",
-    approved: true,
-  },
-  {
-    businessName: "YM Plumbing",
-    trade: "gas-engineer-boiler",
-    district: "Redbridge",
-    pageUrl: `${SITE}/gas-engineer-boiler-services/redbridge/`,
-    status: "active",
-    approved: true,
-  },
-  {
-    businessName: "YM Plumbing",
-    trade: "plumber",
-    district: "Redbridge",
-    pageUrl: `${SITE}/plumbing-services/redbridge/`,
-    status: "active",
-    approved: true,
-  },
-  {
-    businessName: "Mss Home Improvement Ltd",
-    trade: "handyman",
-    district: "Merton",
-    pageUrl: `${SITE}/handyman-services/merton/`,
-    status: "active",
-    approved: true,
-  },
-  {
-    businessName: "Mss Home Improvement Ltd",
-    trade: "painter-and-decorator",
-    district: "Merton",
-    pageUrl: `${SITE}/painter-decorator-services/merton/`,
-    status: "active",
-    approved: true,
-  },
-  {
-    businessName: "555 Drains LTD",
-    trade: "drainage-specialist",
-    district: "Sutton",
-    areaName: "Wallington",
-    pageUrl: `${SITE}/drain-specialist-services/wallington/`,
-    status: "active",
-    approved: true,
-  },
-];
 
 /** Council districts with at least one published service page (with or without a trader yet). */
 export const PAGE_DISTRICTS = [

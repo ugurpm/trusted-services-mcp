@@ -91,6 +91,15 @@ export async function checkTradeAvailability(
   let taken: boolean;
   try {
     taken = await deps.dataSource.isSpotTaken(trade, area.district);
+    // The spot endpoint only knows a trader's main trade, so a trader listed on a
+    // published page for a second trade (e.g. gas and plumbing in one borough) can
+    // read as free there. A published, approved listing also counts as taken.
+    if (!taken) {
+      const district = area.district.toLowerCase();
+      taken = (await deps.dataSource.listListings()).some(
+        (l) => isListable(l) && l.trade === trade.slug && l.district.toLowerCase() === district,
+      );
+    }
   } catch {
     return {
       status: "lookup_failed",
@@ -99,16 +108,6 @@ export async function checkTradeAvailability(
       message: `We couldn't check ${trade.label} in ${where} just now. You can still check and apply on the website.`,
       applyUrl: buildApplyUrl(deps.applyUrl, trade.slug),
     };
-  }
-
-  // The spot endpoint only knows a trader's main trade, so a trader listed on a
-  // published page for a second trade (e.g. YM Plumbing: gas and plumbing in
-  // Redbridge) reads as free there. A published, approved listing also counts as taken.
-  if (!taken) {
-    const district = area.district.toLowerCase();
-    taken = (await deps.dataSource.listListings()).some(
-      (l) => isListable(l) && l.trade === trade.slug && l.district.toLowerCase() === district,
-    );
   }
 
   const applyUrl = buildApplyUrl(deps.applyUrl, trade.slug);

@@ -134,7 +134,7 @@ test(
 		eq( $r['applyUrl'], JOIN . '?trade=plumber&' . UTM . '#apply', 'apply link' );
 		ok( false !== strpos( $r['message'], 'Wallington (Sutton) is available' ), 'message' );
 
-		foreach ( array( array( 'Plumber', 'Redbridge' ), array( 'Painter & decorator', 'Merton' ), array( 'drains', 'Wallington' ) ) as $c ) {
+		foreach ( array( array( 'Plumber', 'Redbridge' ), array( 'drains', 'Wallington' ) ) as $c ) {
 			eq( tool( 'check_trade_availability', array( 'trade' => $c[0], 'area' => $c[1] ) )['structuredContent']['status'], 'taken', $c[0] . ' in ' . $c[1] );
 		}
 	}
@@ -189,7 +189,7 @@ test(
 	function () {
 		$r = tool( 'find_local_traders', array( 'trade' => 'drains', 'area' => 'Wallington' ) )['structuredContent'];
 		eq( $r['status'], 'found', 'found' );
-		eq( $r['traders'], array( array( 'businessName' => '555 Drains LTD', 'trade' => 'Drainage specialist', 'area' => 'Wallington', 'profileUrl' => 'https://trusted-services.co.uk/drain-specialist-services/wallington/' ) ), 'trader' );
+		eq( $r['traders'], array( array( 'businessName' => 'Test Drains Ltd', 'trade' => 'Drainage specialist', 'area' => 'Wallington', 'profileUrl' => 'https://trusted-services.co.uk/drain-specialist-services/wallington/' ) ), 'trader' );
 		eq( $r['tradePageUrl'], 'https://trusted-services.co.uk/drain-specialist-services/', 'trade page' );
 		$r = tool( 'find_local_traders', array( 'trade' => 'roofer', 'area' => 'Croydon' ) )['structuredContent'];
 		eq( $r['status'], 'none_found', 'none' );
@@ -305,13 +305,59 @@ test(
 );
 
 test(
+	'traders come and go with their records, with no plugin update',
+	function () {
+		$find  = function ( $trade, $area ) {
+			return array_column( tool( 'find_local_traders', array( 'trade' => $trade, 'area' => $area ) )['structuredContent']['traders'], 'businessName' );
+		};
+		$taken = function ( $trade, $area ) {
+			return tool( 'check_trade_availability', array( 'trade' => $trade, 'area' => $area ) )['structuredContent']['status'];
+		};
+		eq( $find( 'gas', 'Redbridge' ), array( 'Test Heating' ), 'own page' );
+		eq( $find( 'plumber', 'Redbridge' ), array( 'Test Heating' ), 'extra page' );
+		eq( $find( 'painter', 'Merton' ), array(), 'mapped page without a trader' );
+
+		// Suspended: off the website, spot and extra page kept.
+		$GLOBALS['ts_test']['traders'][103]['live'] = false;
+		eq( $find( 'plumber', 'Redbridge' ), array(), 'suspended: not shown' );
+		eq( $taken( 'plumber', 'Redbridge' ), 'taken', 'suspended: extra page kept' );
+
+		// Cancelled: spot released, both trades free, even with the 5th column still in place.
+		$GLOBALS['ts_test']['traders'][103]['holds'] = false;
+		eq( $find( 'gas', 'Redbridge' ), array(), 'cancelled: main page' );
+		eq( $find( 'plumber', 'Redbridge' ), array(), 'cancelled: extra page' );
+		eq( $taken( 'plumber', 'Redbridge' ), 'available', 'cancelled: extra page free' );
+
+		// New trader goes live on the empty page.
+		$GLOBALS['ts_test']['traders'][104] = array( 'key' => 'painter-decorator|merton', 'pub_name' => 'New Painter', 'live' => true, 'holds' => true );
+		eq( $find( 'painter', 'Wimbledon' ), array( 'New Painter' ), 'new trader shown' );
+		eq( $taken( 'painter', 'Merton' ), 'taken', 'new trader holds the spot' );
+
+		// Unpublished page: not shown.
+		unset( $GLOBALS['ts_test']['pages'][5] );
+		eq( $find( 'painter', 'Merton' ), array(), 'unpublished page' );
+	}
+);
+
+test(
+	'GET /ts-mcp/v1/listings gives public facts only',
+	function () {
+		$res = call_user_func( $GLOBALS['ts_test']['routes']['/ts-mcp/v1/listings'][0]['callback'] );
+		$l   = $res->get_data()['listings'];
+		eq( count( $l ), 4, 'four listings' );
+		eq( $l[1], array( 'businessName' => 'Test Drains Ltd', 'trade' => 'drainage-specialist', 'district' => 'Sutton', 'areaName' => 'Wallington', 'pageUrl' => 'https://trusted-services.co.uk/drain-specialist-services/wallington/', 'status' => 'active', 'approved' => true ), 'shape' );
+		ok( false === strpos( json_encode( $l ), '07700' ), 'no phone numbers' );
+	}
+);
+
+test(
 	'the /ts/v1/spot fix marks second trades with a published trader as taken',
 	function () {
 		$req = new WP_REST_Request( 'GET', '/ts/v1/spot' );
 		$req->set_query_params( array( 'trade' => 'plumber', 'district' => 'redbridge' ) );
 		eq( rest_do_request( $req )->get_data(), array( 'taken' => true ), 'Plumber/Redbridge taken' );
 		$req->set_query_params( array( 'trade' => 'Painter & decorator', 'district' => 'merton' ) );
-		eq( rest_do_request( $req )->get_data(), array( 'taken' => true ), 'Painter/Merton taken' );
+		eq( rest_do_request( $req )->get_data(), array( 'taken' => false ), 'Painter/Merton free' );
 		$req->set_query_params( array( 'trade' => 'roofer', 'district' => 'merton' ) );
 		eq( rest_do_request( $req )->get_data(), array( 'taken' => false ), 'others untouched' );
 		add_filter( 'ts_mcp_config', function ( $c ) { $c['fix_spot_endpoint'] = false; return $c; } );

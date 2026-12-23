@@ -6,8 +6,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Trades, published trader listings, districts, membership facts and the application form,
- * from data/catalog.json. That file is generated from the Node server's sources (npm run export:wp),
+ * Trades, districts, membership facts and the application form, from data/catalog.json.
+ * Trader listings are not in that file: they are read live, see Listings.
+ * That file is generated from the Node server's sources (npm run export:wp),
  * so the plugin and the server always agree. Filters: ts_mcp_trades, ts_mcp_listings.
  */
 class Catalog {
@@ -46,7 +47,7 @@ class Catalog {
 
 	/** Every listing, unfiltered. Use listable() for what homeowners may see. @return array<int,array<string,mixed>> */
 	public static function listings(): array {
-		return (array) apply_filters( 'ts_mcp_listings', self::data()['listings'] );
+		return (array) apply_filters( 'ts_mcp_listings', Listings::live() );
 	}
 
 	/** Active and approved listings only. @return array<int,array<string,mixed>> */
@@ -61,14 +62,15 @@ class Catalog {
 		);
 	}
 
+	/** A live listing, or an extra page kept by a trader who holds their main spot. */
 	public static function has_listed_trader( string $trade_slug, string $district ): bool {
-		$d = strtolower( $district );
+		$d = Util::slugify( $district );
 		foreach ( self::listable() as $l ) {
-			if ( $l['trade'] === $trade_slug && strtolower( $l['district'] ) === $d ) {
+			if ( $l['trade'] === $trade_slug && Util::slugify( $l['district'] ) === $d ) {
 				return true;
 			}
 		}
-		return false;
+		return Listings::is_extra_page_held( $trade_slug, $district );
 	}
 
 	/** @return array<string,string> */
